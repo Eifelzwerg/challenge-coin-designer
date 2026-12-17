@@ -1,0 +1,10 @@
+{
+  "name": "Challenge Coin Designer",
+  "short_name": "Coin Designer",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "description": "Mobiler 3D-Designer für ein modulares Challenge-Coin-System."
+}

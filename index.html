@@ -12,134 +12,150 @@
 <style>
 :root{color-scheme:dark;--bg:#111318;--panel:#1b1e25;--line:#343945;--txt:#f2f3f5;--muted:#a9afbb;--accent:#d2a85c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:18px 16px 12px;position:sticky;top:0;background:#111318ee;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid var(--line)}
+header{padding:16px;position:sticky;top:0;background:#111318ee;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid var(--line)}
 h1{font-size:20px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:12px}
-main{padding:12px;max-width:900px;margin:auto}.preview{height:310px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at center,#282d37,#111318 75%);position:relative}
+main{padding:12px;max-width:980px;margin:auto}.preview{height:320px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at center,#282d37,#111318 75%);position:relative}
 #view{width:100%;height:100%;display:block;touch-action:none}.hint{position:absolute;bottom:9px;left:12px;color:#aeb5c2;font-size:11px;pointer-events:none}
-.actions{display:flex;gap:8px;margin:10px 0 14px}.btn{border:1px solid var(--line);background:#262b35;color:var(--txt);padding:12px 13px;border-radius:11px;font-weight:600;flex:1;font-size:13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#171717}
+.actions{display:flex;gap:8px;margin:10px 0}.btn{border:1px solid var(--line);background:#262b35;color:var(--txt);padding:12px 10px;border-radius:11px;font-weight:600;flex:1;font-size:13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#171717}
 .section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.section h2{font-size:15px;margin:0 0 13px}
-.control{margin:12px 0 16px}.labelrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}.labelrow label{color:#e5e7eb;font-size:13px}.value{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
+.control{margin:12px 0 16px}.labelrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}.labelrow label{color:#e5e7eb;font-size:13px}.value{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
 input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
-input[type=number]{width:92px;background:#101319;border:1px solid #444b59;color:white;padding:8px;border-radius:8px;text-align:right;font-size:15px}
+input[type=number]{width:88px;background:#101319;border:1px solid #444b59;color:white;padding:8px;border-radius:8px;text-align:right;font-size:15px}
 .presets{display:flex;gap:7px;margin-top:8px}.preset{flex:1;background:#272c35;border:1px solid #414754;color:#e5e7eb;border-radius:8px;padding:8px 4px}
-.note{font-size:11px;color:var(--muted);line-height:1.45;margin:10px 2px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input{width:100%}
-.status{font-size:12px;color:var(--muted);padding:3px 2px 12px}
-@media(min-width:700px){main{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}.previewcol{position:sticky;top:86px}.controlscol{min-width:0}.preview{height:440px}}
+.note{font-size:11px;color:var(--muted);line-height:1.45;margin:10px 2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input{width:100%;background:#101319;border:1px solid #444b59;color:white;padding:9px;border-radius:8px}
+.status{font-size:12px;color:var(--muted);padding:3px 2px 12px}.tag{display:inline-block;color:#d2a85c;border:1px solid #705b34;border-radius:6px;padding:3px 7px;font-size:11px;margin-bottom:10px}
+@media(min-width:760px){main{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}.previewcol{position:sticky;top:86px}.preview{height:440px}}
 </style>
 </head>
 <body>
-<header><h1>Challenge Coin Designer</h1><p>Modulares Coin-System · iPhone Edition</p></header>
+<header><h1>Challenge Coin Designer</h1><p>Modulares Coin-System · FDM / PETG · ohne Coin-Dummy</p></header>
 <main>
 <div class="previewcol">
  <div class="preview"><canvas id="view"></canvas><div class="hint">Mit einem Finger drehen · mit zwei Fingern zoomen</div></div>
- <div class="actions">
-  <button class="btn primary" id="exportAll">Baugruppe als STL</button>
-  <button class="btn" id="reset">Ansicht zurücksetzen</button>
- </div>
- <div class="actions">
-  <button class="btn" id="exportHolder">Eine Coin-Aufnahme als STL</button>
- </div>
+ <div class="actions"><button class="btn primary" id="exportAssembly">Baugruppe STL</button><button class="btn" id="reset">Ansicht zurücksetzen</button></div>
+ <div class="actions"><button class="btn" id="exportBody">Grundkörper STL</button><button class="btn" id="exportRing">Schraubring STL</button></div>
+ <div class="actions"><button class="btn" id="exportTest">Gewindetest STL</button></div>
  <div class="status" id="status">3D-Modell wird geladen …</div>
- <p class="note">Hinweis: Die STL-Ausgabe ist ein geometrischer Konzept-Prototyp. Gewinde, Passungen, Verriegelung und Druckbarkeit müssen vor einer Fertigung konstruktiv geprüft werden.</p>
+ <p class="note">FDM-Konzeptgeometrie: Gewinde werden als echte helikale Profilkörper modelliert. STL-Dateien vor Fertigung im Slicer prüfen. Die Bauteile sind noch nicht durch eine CAD-Boolean-Operation/manifold-Prüfung validiert; zuerst Passungs-Testdruck durchführen.</p>
 </div>
 <div class="controlscol">
- <section class="section"><h2>Coin-Abmessungen</h2>
-  <div class="control"><div class="labelrow"><label for="diam">Coin-Durchmesser</label><span class="value"><input id="diamN" type="number" min="20" max="100" step="0.1" value="45"> mm</span></div><input id="diam" type="range" min="20" max="100" step="0.1" value="45"><div class="presets"><button class="preset" data-d="40">40 mm</button><button class="preset" data-d="45">45 mm</button><button class="preset" data-d="50">50 mm</button></div></div>
+ <section class="section"><span class="tag">Coin & Passung</span><h2>Coin-Abmessungen</h2>
+  <div class="control"><div class="labelrow"><label for="diam">Coin-Durchmesser</label><span class="value"><input id="diamN" type="number" min="20" max="100" step=".1" value="45"> mm</span></div><input id="diam" type="range" min="20" max="100" step=".1" value="45"><div class="presets"><button class="preset" data-d="40">40 mm</button><button class="preset" data-d="45">45 mm</button><button class="preset" data-d="50">50 mm</button></div></div>
   <div class="control"><div class="labelrow"><label for="thick">Coin-Dicke</label><span class="value" id="thickV">3,0 mm</span></div><input id="thick" type="range" min="1" max="8" step=".1" value="3"></div>
   <div class="control"><div class="labelrow"><label for="overlap">Randüberdeckung</label><span class="value" id="overlapV">0,5 mm</span></div><input id="overlap" type="range" min=".2" max="2" step=".1" value=".5"></div>
+  <div class="control"><div class="labelrow"><label for="coinClear">Coin-Radialspiel</label><span class="value" id="coinClearV">0,25 mm</span></div><input id="coinClear" type="range" min=".1" max=".6" step=".05" value=".25"></div>
  </section>
- <section class="section"><h2>Modulares Trägersystem</h2>
+ <section class="section"><span class="tag">PETG · Düse 0,4 mm</span><h2>Schraubgewinde</h2>
+  <div class="control"><div class="labelrow"><label for="pitch">Gewindesteigung</label><span class="value" id="pitchV">2,0 mm</span></div><input id="pitch" type="range" min="1.6" max="3.0" step=".2" value="2"></div>
+  <div class="control"><div class="labelrow"><label for="threadClear">Radiales Gewindespiel</label><span class="value" id="threadClearV">0,30 mm</span></div><input id="threadClear" type="range" min=".2" max=".5" step=".05" value=".3"></div>
+  <div class="control"><div class="labelrow"><label for="threadTurns">Gewindegänge</label><span class="value" id="threadTurnsV">4</span></div><input id="threadTurns" type="range" min="3" max="6" step="1" value="4"></div>
+  <div class="control"><div class="labelrow"><label for="wall">Wandstärke Schraubring</label><span class="value" id="wallV">3,2 mm</span></div><input id="wall" type="range" min="2.4" max="5" step=".2" value="3.2"></div>
+ </section>
+ <section class="section"><span class="tag">Trägersystem</span><h2>Schiene & Anordnung</h2>
   <div class="control"><div class="labelrow"><label for="count">Anzahl Coins</label><span class="value" id="countV">3</span></div><input id="count" type="range" min="1" max="10" step="1" value="3"></div>
   <div class="control"><div class="labelrow"><label for="spacing">Abstand Mitte zu Mitte</label><span class="value" id="spacingV">65 mm</span></div><input id="spacing" type="range" min="45" max="130" step="1" value="65"></div>
   <div class="control"><div class="labelrow"><label for="railH">Schienenhöhe</label><span class="value" id="railHV">14 mm</span></div><input id="railH" type="range" min="8" max="30" step="1" value="14"></div>
   <div class="control"><div class="labelrow"><label for="railD">Schienentiefe</label><span class="value" id="railDV">12 mm</span></div><input id="railD" type="range" min="6" max="25" step="1" value="12"></div>
-  <div class="control"><div class="labelrow"><label for="margin">Aufnahme-Außenrand</label><span class="value" id="marginV">5 mm</span></div><input id="margin" type="range" min="3" max="12" step=".5" value="5"></div>
  </section>
- <section class="section"><h2>Maße im Überblick</h2><div class="grid">
-  <div class="field"><label>Aufnahme außen Ø</label><input id="outerRead" type="text" readonly></div>
-  <div class="field"><label>Schienenlänge</label><input id="lengthRead" type="text" readonly></div>
-  <div class="field"><label>Coin-Gesamtdicke</label><input id="depthRead" type="text" readonly></div>
-  <div class="field"><label>Coin-Anzahl</label><input id="countRead" type="text" readonly></div>
+ <section class="section"><h2>Abgeleitete Maße</h2><div class="grid">
+  <div class="field"><label>Coin-Sitz Ø</label><input id="seatRead" readonly></div>
+  <div class="field"><label>Außen-Ø Grundkörper</label><input id="bodyRead" readonly></div>
+  <div class="field"><label>Außen-Ø Schraubring</label><input id="ringRead" readonly></div>
+  <div class="field"><label>Gewindelänge</label><input id="threadRead" readonly></div>
+  <div class="field"><label>Schienenlänge</label><input id="lengthRead" readonly></div>
+  <div class="field"><label>Gewindespiel radial</label><input id="clearRead" readonly></div>
  </div></section>
 </div>
 </main>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
-</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
 import {STLExporter} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/exporters/STLExporter.js';
-const $=id=>document.getElementById(id);
-const canvas=$('view'), scene=new THREE.Scene(); scene.background=new THREE.Color(0x171a20);
-const camera=new THREE.PerspectiveCamera(38,1,.1,2000); camera.position.set(105,90,145);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+const $=id=>document.getElementById(id), canvas=$('view');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x171a20);
+const camera=new THREE.PerspectiveCamera(38,1,.1,2500);camera.position.set(105,90,150);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
 scene.add(new THREE.HemisphereLight(0xffffff,0x353b48,2));
-const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(80,120,100);scene.add(key);
+const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(80,120,100);scene.add(key);
 const fill=new THREE.DirectionalLight(0x8aa5d8,1);fill.position.set(-100,30,-60);scene.add(fill);
-const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.08;controls.target.set(0,0,0);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,0,0);
 const model=new THREE.Group();scene.add(model);
-const matRail=new THREE.MeshStandardMaterial({color:0x20242b,metalness:.65,roughness:.36});
-const matHolder=new THREE.MeshStandardMaterial({color:0x343a44,metalness:.55,roughness:.32});
-const matCoin=new THREE.MeshStandardMaterial({color:0xb98d43,metalness:.8,roughness:.25});
-const matDark=new THREE.MeshStandardMaterial({color:0x11151b,metalness:.35,roughness:.45});
-function mesh(geo,mat,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);model.add(m);return m}
-function cylinder(radius,depth,mat,x,y,z,segments=96){const m=mesh(new THREE.CylinderGeometry(radius,radius,depth,segments),mat,x,y,z);m.rotation.x=Math.PI/2;return m}
-function val(id){return parseFloat($(id).value)}
-function build(){
- while(model.children.length){const o=model.children.pop();o.geometry?.dispose();}
- const d=val('diam'),t=val('thick'),ov=val('overlap'),n=val('count'),sp=val('spacing'),rh=val('railH'),rd=val('railD'),margin=val('margin');
- const outer=d+2*(margin+ov+1.5), railLen=Math.max(outer,(n-1)*sp+outer);
- // Rail is a visual T-slot-inspired continuous back rail; mounting slots are represented as recessed dark features.
- mesh(new THREE.BoxGeometry(railLen,rd,rh),matRail,0,0,-outer/2-rd/2+2);
- const railY=0, railZ=-outer/2-rd/2+2;
- for(let i=0;i<Math.max(2,Math.floor(railLen/45));i++){
-   const x=-railLen/2+((i+.5)*railLen/Math.max(2,Math.floor(railLen/45)));
-   mesh(new THREE.BoxGeometry(5,1.2,rh*.52),matDark,x,rd/2+.1,railZ);
+const M={rail:new THREE.MeshStandardMaterial({color:0x20242b,metalness:.55,roughness:.4}),body:new THREE.MeshStandardMaterial({color:0x343a44,metalness:.35,roughness:.42}),ring:new THREE.MeshStandardMaterial({color:0x171b22,metalness:.5,roughness:.3}),dark:new THREE.MeshStandardMaterial({color:0x090c10,roughness:.6})};
+let partMeshes={body:[],ring:[],rail:[]};
+const cylZ=(r,depth,mat,x,y,z,segments=96)=>{const g=new THREE.CylinderGeometry(r,r,depth,segments);g.rotateX(Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);return m};
+function annulusZ(ro,ri,depth,mat,x,y,z){const s=new THREE.Shape();s.absarc(0,0,ro,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,ri,0,Math.PI*2,true);s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false,curveSegments:96});const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);return m;}
+// Swept trapezoidal helical rib. inner=true makes an inward-projecting internal thread crest.
+function helixGeometry(baseR,depth,pitch,length,inner=false,start=0){
+ const steps=Math.max(240,Math.ceil(length/pitch*100)), profile=[[-.38*pitch,0],[-.20*pitch,depth],[.20*pitch,depth],[.38*pitch,0]];
+ const verts=[],indices=[];
+ for(let i=0;i<=steps;i++){
+  const u=i/steps,theta=u*(length/pitch)*Math.PI*2,z=start+u*length;
+  for(let j=0;j<profile.length;j++){
+   const [dz,dr]=profile[j],r=inner?baseR-dr:baseR+dr;
+   verts.push(r*Math.cos(theta),r*Math.sin(theta),z+dz);
+  }
  }
- for(let i=0;i<n;i++){
-   const x=(i-(n-1)/2)*sp;
-   // Back body, recessed coin seat, coin, and retaining bezel as visible concentric rings.
-   cylinder(outer/2,5,matHolder,x,0,0);
-   cylinder(d/2+ov,1.8,matDark,x,0,2.9);
-   cylinder(d/2-.15,t,matCoin,x,0,4.0);
-   // Front retaining ring is represented as a thick annulus with the specified overlap.
-   const ringOuter=d/2+ov+1.5, ringInner=d/2-ov;
-   const shape=new THREE.Shape();shape.absarc(0,0,ringOuter,0,Math.PI*2,false);
-   const hole=new THREE.Path();hole.absarc(0,0,ringInner,0,Math.PI*2,true);shape.holes.push(hole);
-   const ringGeo=new THREE.ExtrudeGeometry(shape,{depth:2.2,bevelEnabled:false,curveSegments:96});
-   const ring=mesh(ringGeo,matRail,x,0,4+t/2+.1);ring.rotation.x=0;
-   // Simple rear slider block connects each holder to the rail.
-   mesh(new THREE.BoxGeometry(Math.min(outer*.55,sp*.72),Math.max(5,rd*.7),Math.max(5,rh*.65)),matHolder,x,0,railZ);
- }
- $('outerRead').value=outer.toFixed(1)+' mm';$('lengthRead').value=railLen.toFixed(1)+' mm';
- $('depthRead').value=(t+9.2).toFixed(1)+' mm';$('countRead').value=n;
- $('status').textContent='3D-Modell aktualisiert · '+n+' Coin(s) · Ø '+d.toFixed(1)+' mm';
+ for(let i=0;i<steps;i++)for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4,c=(i+1)*4+(j+1)%4,d=(i+1)*4+j;indices.push(a,b,d,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();return g;
 }
-function sync(id,out,suffix=' mm'){const el=$(id),o=$(out);const f=()=>{o.textContent=Number(el.value).toLocaleString('de-DE',{maximumFractionDigits:1})+suffix;build()};el.addEventListener('input',f);f()}
-function bindPair(range,number){$(range).addEventListener('input',()=>{$(number).value=$(range).value;build()});$(number).addEventListener('change',()=>{let v=Number($(number).value);v=Math.max(Number($(range).min),Math.min(Number($(range).max),v));$(number).value=v;$(range).value=v;build()})}
-bindPair('diam','diamN');
-for(const [id,out,suf] of [['thick','thickV',' mm'],['overlap','overlapV',' mm'],['count','countV',''],['spacing','spacingV',' mm'],['railH','railHV',' mm'],['railD','railDV',' mm'],['margin','marginV',' mm']])sync(id,out,suf);
-document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{$('diam').value=b.dataset.d;$('diamN').value=b.dataset.d;build()}));
+function addPart(type,obj){partMeshes[type].push(obj);model.add(obj);return obj}
+function build(){
+ model.clear();Object.values(partMeshes).forEach(a=>a.length=0);
+ const d=+$('diam').value,t=+$('thick').value,ov=+$('overlap').value,cc=+$('coinClear').value,p=+$('pitch').value,gap=+$('threadClear').value,turns=+$('threadTurns').value,wall=+$('wall').value,n=+$('count').value,sp=+$('spacing').value,rh=+$('railH').value,rd=+$('railD').value;
+ const seatR=d/2+cc,minorR=seatR+2.2,threadDepth=Math.min(.85,p*.34),majorR=minorR+threadDepth,threadLen=turns*p;
+ const bodyOuter=majorR+2.2,ringInnerRoot=majorR+gap,ringOuter=ringInnerRoot+wall,ringAperture=d/2-ov;
+ const coinFront=2.2+t+.12;
+ const rearThickness=4.4,threadStart=2.2,ringSleeveStart=threadStart+.18;
+ const ringFlangeZ=threadStart+threadLen-.4;
+ const railLen=Math.max(outerDiameter(bodyOuter)*1.1,(n-1)*sp+2*bodyOuter);
+ const railZ=-bodyOuter-rd/2+2;
+ // rail and simple visual carriage supports
+ addPart('rail',new THREE.Mesh(new THREE.BoxGeometry(railLen,rd,rh),M.rail)).position.set(0,0,railZ);
+ for(let i=0;i<n;i++){
+  const x=(i-(n-1)/2)*sp;
+  const back=cylZ(bodyOuter,rearThickness,M.body,x,0,0);addPart('body',back);
+  // Boss core surrounds the coin; external helical ridge is a separate swept solid.
+  const boss=cylZ(minorR,threadLen,M.body,x,0,threadStart+threadLen/2);addPart('body',boss);
+  const ext=new THREE.Mesh(helixGeometry(minorR,threadDepth,p,threadLen,false,threadStart),M.body);ext.position.x=x;addPart('body',ext);
+  // Dark recessed seat backing. No coin placeholder is rendered or exported.
+  const seat=annulusZ(seatR,Math.max(1,ringAperture-.05),.35,M.dark,x,0,2.18);addPart('body',seat);
+  // Bezel ring sleeve with inward helix, plus front lip with exact radial overlap.
+  const sleeve=annulusZ(ringOuter,ringInnerRoot-gap*.05,threadLen,M.ring,x,0,ringSleeveStart);addPart('ring',sleeve);
+  const intR=ringInnerRoot-gap*.9;
+  const intThread=new THREE.Mesh(helixGeometry(intR,threadDepth-gap*.45,p,threadLen,true,ringSleeveStart),M.ring);intThread.position.x=x;addPart('ring',intThread);
+  const flangeDepth=2.4,flangeStart=ringFlangeZ;
+  const flange=annulusZ(ringOuter+1,ringAperture,flangeDepth,M.ring,x,0,flangeStart);addPart('ring',flange);
+  // Inner retaining skirt reaches back to coin front, leaving a small axial clearance.
+  const skirtLen=Math.max(.4,flangeStart-(coinFront+.22));
+  if(skirtLen>.4){const skirt=annulusZ(ringAperture+1.15,ringAperture,skirtLen,M.ring,x,0,coinFront+.22);addPart('ring',skirt)}
+  // rear connector block for future rail slider design
+  const slider=new THREE.Mesh(new THREE.BoxGeometry(Math.min(bodyOuter*1.25,sp*.78),Math.max(5,rd*.72),Math.max(5,rh*.65)),M.body);slider.position.set(x,0,railZ);addPart('body',slider);
+ }
+ $('seatRead').value=(d+2*cc).toFixed(2)+' mm';$('bodyRead').value=(2*bodyOuter).toFixed(2)+' mm';$('ringRead').value=(2*(ringOuter+1)).toFixed(2)+' mm';$('threadRead').value=threadLen.toFixed(1)+' mm';$('lengthRead').value=railLen.toFixed(1)+' mm';$('clearRead').value=gap.toFixed(2)+' mm';
+ $('status').textContent=`Modell aktualisiert · ${n} Aufnahme(n) · Ø ${d.toFixed(1)} mm · PETG / 0,4 mm`;
+ function outerDiameter(r){return 2*r}
+}
+function bindRange(id,out,suffix=' mm'){const el=$(id),o=$(out);const f=()=>{o.textContent=Number(el.value).toLocaleString('de-DE',{maximumFractionDigits:2})+suffix;build()};el.addEventListener('input',f);f()}
+function bindPair(){ $('diam').addEventListener('input',()=>{$('diamN').value=$('diam').value;build()});$('diamN').addEventListener('change',()=>{let v=Math.max(20,Math.min(100,Number($('diamN').value)||45));$('diamN').value=v;$('diam').value=v;build()})}
+bindPair();
+for(const [id,out,suf] of [['thick','thickV',' mm'],['overlap','overlapV',' mm'],['coinClear','coinClearV',' mm'],['pitch','pitchV',' mm'],['threadClear','threadClearV',' mm'],['threadTurns','threadTurnsV',''],['wall','wallV',' mm'],['count','countV',''],['spacing','spacingV',' mm'],['railH','railHV',' mm'],['railD','railDV',' mm']])bindRange(id,out,suf);
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('diam').value=b.dataset.d;$('diamN').value=b.dataset.d;build()});
 function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(fit).observe(canvas);fit();build();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
-$('reset').onclick=()=>{camera.position.set(105,90,145);controls.target.set(0,0,0);controls.update()};
-function exportSTL(onlyHolder=false){
- const exportScene=new THREE.Scene();
- const firstX=-(val('count')-1)*val('spacing')/2;const source=onlyHolder?model.children.filter(o=>Math.abs(o.position.x-firstX)<.001&&o.position.z>=0):model.children;
- source.forEach(o=>{if(o.isMesh){const c=o.clone();c.geometry=o.geometry.clone();c.updateMatrix();c.geometry.applyMatrix4(o.matrixWorld);c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.set(1,1,1);exportScene.add(c)}});
- const exporter=new STLExporter();const data=exporter.parse(exportScene,{binary:true});
- const blob=new Blob([data],{type:'application/sla'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download=onlyHolder?'coin-aufnahme-konzept.stl':'challenge-coin-baugruppe-konzept.stl';a.click();URL.revokeObjectURL(url);
- $('status').textContent='STL-Datei wurde erstellt. Bitte Geometrie vor Fertigung prüfen.';
+$('reset').onclick=()=>{camera.position.set(105,90,150);controls.target.set(0,0,0);controls.update()};
+function exportObjects(objects,name){
+ const exScene=new THREE.Scene();
+ objects.forEach(o=>{if(!o.isMesh)return;const c=o.clone();c.geometry=o.geometry.clone();c.updateMatrix();c.geometry.applyMatrix4(o.matrixWorld);c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.set(1,1,1);exScene.add(c)});
+ const data=new STLExporter().parse(exScene,{binary:true});const blob=new Blob([data],{type:'application/sla'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name+'.stl';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ $('status').textContent=name+' wurde exportiert. Im Slicer auf überlappende/mehrere Körper prüfen.';
 }
-$('exportAll').onclick=()=>exportSTL(false);$('exportHolder').onclick=()=>exportSTL(true);
-</script>
-<script>
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}
+$('exportAssembly').onclick=()=>exportObjects([...partMeshes.body,...partMeshes.ring,...partMeshes.rail],'challenge-coin-baugruppe-ohne-coin');
+$('exportBody').onclick=()=>exportObjects(partMeshes.body,'coin-grundkoerper-konzept');
+$('exportRing').onclick=()=>exportObjects(partMeshes.ring,'coin-schraubring-konzept');
+$('exportTest').onclick=()=>exportObjects([...partMeshes.body.slice(0,3),...partMeshes.ring.slice(0,3)],'gewinde-passungstest-konzept');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>

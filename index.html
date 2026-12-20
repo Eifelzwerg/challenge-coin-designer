@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coin Designer">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Challenge Coin Designer – Version 13</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#1b1e25;--line:#343945;--txt:#f2f3f5;--muted:#a9afbb;--accent:#d2a85c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:16px;position:sticky;top:0;background:#111318ee;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:12px}.version{display:inline-flex;align-items:center;margin-top:8px;padding:4px 8px;border:1px solid #705b34;border-radius:7px;color:#d2a85c;font-size:11px;font-weight:700;letter-spacing:.03em}
+main{padding:12px;max-width:980px;margin:auto}.preview{height:320px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at center,#282d37,#111318 75%);position:relative}
+#view{width:100%;height:100%;display:block;touch-action:none}.hint{position:absolute;bottom:9px;left:12px;color:#aeb5c2;font-size:11px;pointer-events:none}
+.actions{display:flex;gap:8px;margin:10px 0}.btn{border:1px solid var(--line);background:#262b35;color:var(--txt);padding:12px 10px;border-radius:11px;font-weight:600;flex:1;font-size:13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#171717}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.section h2{font-size:15px;margin:0 0 13px}
+.control{margin:12px 0 16px}.labelrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}.labelrow label{color:#e5e7eb;font-size:13px}.value{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+input[type=number]{width:88px;background:#101319;border:1px solid #444b59;color:white;padding:8px;border-radius:8px;text-align:right;font-size:15px}
+.presets{display:flex;gap:7px;margin-top:8px}.preset{flex:1;background:#272c35;border:1px solid #414754;color:#e5e7eb;border-radius:8px;padding:8px 4px}
+.note{font-size:11px;color:var(--muted);line-height:1.45;margin:10px 2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input{width:100%;background:#101319;border:1px solid #444b59;color:white;padding:9px;border-radius:8px}
+.status{font-size:12px;color:var(--muted);padding:3px 2px 12px}.tag{display:inline-block;color:#d2a85c;border:1px solid #705b34;border-radius:6px;padding:3px 7px;font-size:11px;margin-bottom:10px}
+@media(min-width:760px){main{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}.previewcol{position:sticky;top:86px}.preview{height:440px}}
+select{width:100%;padding:11px;background:#101319;border:1px solid #444b59;color:var(--txt);border-radius:8px;font-size:15px}.btn:disabled{opacity:.42}.btn:active{border-color:var(--accent)}[hidden]{display:none!important}.previewcol .field{margin:10px 0}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:9px 0}.check input{accent-color:var(--accent)}.error{color:#ffb4a9}.previewError{position:absolute;inset:30px 12px auto;color:#ffb4a9;background:#15191f;padding:12px;border-radius:10px}.compact{flex:.45}.subnote{background:#242a32;padding:10px;border-radius:8px;color:#c5cbd6;font-size:12px;line-height:1.45}.field input{font-size:13px}header{padding-top:max(12px,env(safe-area-inset-top))}@media(max-width:759px){.preview{height:320px}}
+
+.holeInput{display:flex;align-items:center;gap:10px}.holeInput input[type=range]{flex:1;min-width:0}.holeInput input[type=number]{width:90px;flex-shrink:0}.holeMap{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:11px;background:#11151c}.section .field{margin-bottom:10px}.actions .btn{min-width:0}.pilot{border:1px solid #705b34;background:#2c271e;color:#e4c990;padding:11px;border-radius:10px;font-size:12px;line-height:1.45;margin:10px 0}.sectionTitle{display:flex;align-items:center;justify-content:space-between}.sectionTitle h2{margin-bottom:0}.sectionTitle .tag{margin:0}.preview{isolation:isolate}.inlineFields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field input:read-only{color:#d8dfe8}
+@media(min-width:760px){.previewcol{max-height:calc(100dvh - 94px);overflow:auto;padding-right:3px;scrollbar-width:thin}.preview{height:min(440px,42vh)}}
+@media(max-width:759px){header{position:sticky;top:0;padding:9px 14px}header h1{font-size:17px}header p{font-size:11px}.version{margin-top:4px}main{padding:10px}.previewcol{display:contents}.preview{position:sticky;top:84px;z-index:4;height:218px;border-radius:12px;box-shadow:0 6px 16px #0005}.controlscol{margin-top:10px}.hint{font-size:10px}.actions{margin:7px 0}.btn{font-size:12px;padding:11px 8px}}
+
+.bedBox{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:11px;background:#141a23}.bedBox h3{margin:0 0 11px;font-size:15px}.bedBox .inlineFields input{min-width:0;width:100%;text-align:left}.bedArea{font-size:12px;color:#b9c9d8;line-height:1.55}.fitStatus{font-size:15px;font-weight:750;margin:12px 0 5px;padding:9px 10px;border-radius:8px}.fitOK{background:#163b2e;color:#a6e3bc;border:1px solid #326c4a}.fitBad{background:#482a25;color:#ffb4a9;border:1px solid #894d43}.bedMeasure{font-size:13px;color:#e3eaf3;line-height:1.55;margin:5px 0}.bedRecommend{font-size:13px;color:var(--accent);line-height:1.5;margin:10px 0}.segCountInput{display:flex;align-items:center;gap:12px}.segCountInput input[type=range]{flex:1;min-width:0}.segCountInput input[type=number]{width:75px;flex-shrink:0}.bedSelected{font-size:12px;color:#b9c9d8;line-height:1.5;margin:5px 0}.bedBox .btn{width:100%;margin-bottom:5px;min-height:44px}
+</style>
+</head>
+<body>
+<header><h1>Challenge Coin Designer</h1><p>Gerade & runde Trägerschienen · Druckbettprüfung · STL</p><span class="version" id="appVersion">VERSION 13 · BUILD 20.12.2026</span></header>
+<main>
+<div class="previewcol">
+ <div class="preview"><canvas id="view"></canvas><div class="hint">Drehen · Zoomen mit zwei Fingern</div><div id="previewError" class="previewError" hidden>3D-Vorschau konnte nicht gestartet werden. STL-Export bleibt verfügbar.</div></div>
+ <div class="field"><label for="viewMode">3D-Ansicht</label><select id="viewMode"><option value="assembly">Komplettes System</option><option value="body">Halter einzeln</option><option value="rail">Schiene – Bohrungen sichtbar</option><option id="segmentOption" value="segment">Gewähltes Schienensegment</option><option id="pivotOption" value="pivot">Drehschlitten einzeln</option><option id="capOption" value="cap">Schraubdeckel einzeln</option><option value="exploded">Explosionsansicht</option></select></div>
+ <label class="check"><input type="checkbox" id="showCoin"> Coin-Dummy anzeigen (nur Vorschau)</label>
+ <div class="actions"><button class="btn" id="reset">Ansicht zurücksetzen</button><button class="btn compact" id="zoomOut" aria-label="Verkleinern">−</button><button class="btn compact" id="zoomIn" aria-label="Vergrößern">+</button></div>
+ <div class="actions"><button class="btn" id="rearView">Schienenansicht</button><button class="btn" id="frontView">Coin-Ansicht</button></div>
+ <div class="actions"><button class="btn primary" id="exportBody">Grundplatte STL</button><button class="btn" id="exportRing">Schraubdeckel STL</button></div>
+ <div id="segmentActions" hidden><div class="field"><label for="segmentSelect">Schienensegment auswählen</label><select id="segmentSelect"></select></div><div class="actions"><button class="btn" id="exportSegments">Alle Segmente als ZIP</button><button class="btn" id="exportAlign">Ausrichtschieber STL</button></div><p class="note">Ausrichtschieber über die Fuge schieben, Segmente ausrichten und verschrauben. Danach entfernen, damit die Nut frei bleibt.</p></div>
+ <p id="selectedFootprint" class="bedSelected" aria-live="polite"></p><div class="actions"><button class="btn primary" id="exportRail">Trägerschiene STL</button></div>
+ <div class="actions"><button class="btn" id="exportPivot" hidden>Drehschlitten STL</button><button class="btn primary" id="exportPIP" hidden>Print-in-Place STL</button></div>
+ <p class="pilot" id="jointNote" hidden>Print-in-Place ist ein Prototyp mit zwei gefangenen, separaten Körpern. Nicht im Slicer vereinigen; kein Support im Gelenk. Externe Stützen können nötig sein. Alternativ beide Komponenten einzeln drucken und vorsichtig zusammenstecken. Halt und Beweglichkeit erst mit PETG-Probedruck prüfen.</p>
+ <div class="status" id="status">3D-Modell wird geladen …</div>
+ <p class="note">Einzelexporte liegen bei Z = 0. Coin-Dummy nur in der Vorschau. Bei geschlossener Rundschiene Halter vor dem Verschrauben der letzten Segmente einsetzen. Schienenstücke einzeln befestigen und fluchtend ausrichten.</p>
+</div>
+<div class="controlscol"><section class="section"><h2>Schienenform</h2><div class="field"><label for="railShape">Trägerschiene</label><select id="railShape"><option value="straight">Gerade Schiene</option><option value="round">Rundschiene / Kreisbogen</option></select></div><div id="roundSettings" hidden><div class="control"><div class="labelrow"><label for="ringDiameter">Ringdurchmesser (Mittelachse)</label><span class="value" id="ringDiameterV"></span></div><input id="ringDiameter" type="range" min="100" max="600" step="5" value="300"></div><div class="control"><div class="labelrow"><label for="arcDegrees">Kreisbogen</label><span class="value" id="arcDegreesV"></span></div><input id="arcDegrees" type="range" min="30" max="360" step="5" value="360"></div><div class="control"><div class="labelrow"><label for="segments">Anzahl Kreissegmente</label><span class="value" id="segmentsV">4</span></div><div class="segCountInput"><input id="segments" type="range" min="2" max="64" step="1" value="4" aria-label="Anzahl Kreissegmente"><input id="segmentsN" type="number" min="2" max="64" step="1" value="4" inputmode="numeric" aria-label="Kreissegmentanzahl als Zahl"></div><p class="note">Direkt eintippen oder am Regler einstellen. Vollkreis: 2–64; offener Kreisbogen: 1–64.</p></div><p class="note">Gekrümmte Schwalbenschwanzzunge passend zum Ringradius. Segmente mit 0,25 mm Fuge, separat verschraubt; mit dem optionalen Ausrichtschieber fluchtend ausrichten. Kreis: mindestens zwei Segmente.</p></div>
+<div class="bedBox"><h3>Druckbett &amp; Segmentgröße</h3><div class="inlineFields"><div class="field"><label for="bedX">Druckbett X (mm)</label><input id="bedX" type="number" min="50" max="1000" step="1" value="200" inputmode="decimal"></div><div class="field"><label for="bedY">Druckbett Y (mm)</label><input id="bedY" type="number" min="50" max="1000" step="1" value="200" inputmode="decimal"></div></div>
+<div class="control"><div class="labelrow"><label for="bedMargin">Randreserve je Seite</label><span class="value" id="bedMarginV">5 mm</span></div><input id="bedMargin" type="range" min="0" max="20" step="1" value="5"></div>
+<div class="bedArea" id="bedArea">Druckbett 200 × 200 mm</div><div id="bedFit" class="fitStatus" aria-live="polite">Berechne Segmentgröße …</div><p class="bedMeasure" id="bedLargest"></p><p class="bedRecommend" id="bedRecommend"></p><button class="btn primary" id="useRecommended" hidden>Empfohlene Segmentanzahl übernehmen</button><p class="note" id="bedGuard">Druckausrichtung wird beim STL-Export berücksichtigt.</p><p class="note">Die Randreserve schafft Platz für einen Brim. Falls keiner nötig ist, kann sie auf 0 mm reduziert werden.</p></div></section>
+ <section class="section"><h2>Coinhalter wählen</h2><label class="field"><select id="holderType" aria-label="Haltertyp"><option value="screw">Schraubhalter mit Deckel</option><option value="open">Offener Halbkreis-Halter</option></select></label><p class="note">Schraubhalter mit vertieftem Coin-Sitz oder offener Halter mit geschlossener Rückwand, unterer Auflage und schmalem Sicherungsrand.</p></section>
+ <section class="section"><h2>Haltergelenk</h2><div class="field"><label for="jointType">Verbindung zur Schiene</label><select id="jointType"><option value="fixed">Starr – integrierter Schwalbenschwanz</option><option value="detent">Drehbar – federnde Rastung (16 Positionen)</option><option value="friction">Drehbar – stufenloses Gleitgelenk</option></select></div><div id="jointSettings" hidden><div class="control"><div class="labelrow"><label for="jointGap">Radiales Gelenkspiel / Rastdruck</label><span class="value" id="jointGapV"></span></div><input id="jointGap" type="range" min="0.2" max="0.6" step="0.05" value="0.35"></div><div class="control"><div class="labelrow"><label for="jointAxial">Axiales Gelenkspiel</label><span class="value" id="jointAxialV"></span></div><input id="jointAxial" type="range" min="0.25" max="0.8" step="0.05" value="0.45"></div><div class="control"><div class="labelrow"><label for="plateAngle">Frontplatte drehen (Vorschau)</label><span class="value" id="plateAngleV"></span></div><input id="plateAngle" type="range" min="-180" max="180" step="1" value="0"></div><p class="note">0° richtet die Frontplatte möglichst aufrecht aus. Bei der Rastung wird der nächste 22,5°-Schritt angezeigt. Der STL-Export erfolgt in neutraler Druckstellung. Kleineres Radialspiel erhöht die mögliche Rastkraft, aber auch die Gefahr des Verklebens. Das Gleitgelenk hat keine geprüfte Klemmkraft.</p></div></section><section class="section"><span class="tag">Coin & Passung</span><h2>Coin-Abmessungen · leicht vertiefte Aufnahme</h2>
+  <div class="control"><div class="labelrow"><label for="diam">Coin-Durchmesser</label><span class="value"><input id="diamN" type="number" min="20" max="100" step=".1" value="45"> mm</span></div><input id="diam" type="range" min="20" max="100" step=".1" value="45"><div class="presets"><button class="preset" data-d="40">40 mm</button><button class="preset" data-d="45">45 mm</button><button class="preset" data-d="50">50 mm</button></div></div>
+  <div class="control"><div class="labelrow"><label for="thick">Coin-Dicke</label><span class="value" id="thickV">3,0 mm</span></div><input id="thick" type="range" min="1" max="8" step=".1" value="3"></div>
+  <div class="control"><div class="labelrow"><label for="overlap">Randüberdeckung</label><span class="value" id="overlapV">1 mm</span></div><input id="overlap" type="range" min=".6" max="3" step=".1" value="1"></div>
+  <div class="control"><div class="labelrow"><label for="coinClear">Coin-Radialspiel</label><span class="value" id="coinClearV">0,25 mm</span></div><input id="coinClear" type="range" min=".1" max=".6" step=".05" value=".25"></div>
+ </section>
+ <section class="section" id="screwSettings"><span class="tag">PETG · Düse 0,4 mm</span><h2>Schraubgewinde</h2>
+  <div class="control"><div class="labelrow"><label for="pitch">Gewindesteigung</label><span class="value" id="pitchV">2,0 mm</span></div><input id="pitch" type="range" min="1.6" max="3.0" step=".2" value="2"></div>
+  <div class="control"><div class="labelrow"><label for="threadClear">Radiales Gewindespiel</label><span class="value" id="threadClearV">0,30 mm</span></div><input id="threadClear" type="range" min=".2" max=".5" step=".05" value=".3"></div>
+  <div class="control"><div class="labelrow"><label for="threadTurns">Gewindegänge</label><span class="value" id="threadTurnsV">4</span></div><input id="threadTurns" type="range" min="3" max="6" step="1" value="4"></div>
+  <div class="control"><div class="labelrow"><label for="wall">Wandstärke Schraubring</label><span class="value" id="wallV">3,2 mm</span></div><input id="wall" type="range" min="2.4" max="5" step=".2" value="3.2"></div>
+ </section>
+ <section class="section"><span class="tag">Trägersystem</span><h2>Schiene & Anordnung</h2>
+  <div class="control"><div class="labelrow"><label for="count">Anzahl Coins</label><span class="value" id="countV">3</span></div><input id="count" type="range" min="1" max="10" step="1" value="3"></div>
+  <div class="control" id="spacingControl"><div class="labelrow"><label for="spacing">Abstand Mitte zu Mitte</label><span class="value" id="spacingV">65 mm</span></div><input id="spacing" type="range" min="45" max="130" step="1" value="65"></div>
+  <div class="control"><div class="labelrow"><label for="railH">Schienenhöhe</label><span class="value" id="railHV">14 mm</span></div><input id="railH" type="range" min="8" max="30" step="1" value="14"></div>
+  <div class="control"><div class="labelrow"><label for="railD">Schienentiefe</label><span class="value" id="railDV">12 mm</span></div><input id="railD" type="range" min="6" max="25" step="1" value="12"></div>
+  <div class="control"><div class="labelrow"><label for="dovetailH">Schwalbenschwanzhöhe</label><span class="value" id="dovetailHV">5 mm</span></div><input id="dovetailH" type="range" min="3" max="9" step="0.5" value="5"></div>
+  <div class="control"><div class="labelrow"><label for="dovetailBase">Schwalbenschwanz-Halsbreite</label><span class="value" id="dovetailBaseV">8 mm</span></div><input id="dovetailBase" type="range" min="6" max="12" step="0.5" value="8"></div>
+  <div class="control"><div class="labelrow"><label for="dovetailHead">Schwalbenschwanz-Kopfbreite</label><span class="value" id="dovetailHeadV">14 mm</span></div><input id="dovetailHead" type="range" min="10" max="20" step="0.5" value="14"></div>
+  <div class="control"><div class="labelrow"><label for="slideClear">Führungsspiel je Seite</label><span class="value" id="slideClearV">0,25 mm</span></div><input id="slideClear" type="range" min="0.15" max="0.5" step="0.05" value="0.25"></div>
+  <div class="control"><div class="labelrow"><label for="sliderLen">Länge des Schwalbenschwanzes</label><span class="value" id="sliderLenV">28 mm</span></div><input id="sliderLen" type="range" min="18" max="50" step="1" value="28"></div>
+ </section>
+ <section class="section"><h2>Versenkte Befestigungsbohrungen</h2><p class="note">Bohrungen auf der Mittelachse der Nut. Zylindrische Schraubkopfvertiefung, von vorne zugänglich. Der Schraubkopf muss vollständig unter dem Nutboden liegen.</p>
+  <div class="field"><label for="holeMode">Position der Bohrungen</label><select id="holeMode"><option value="auto">Automatisch (Ring: verteilen)</option><option value="spacing">Fester Abstand</option><option value="manual">Individuell verschieben</option></select></div>
+  <div class="control"><div class="labelrow"><label for="mountCount">Anzahl Bohrlöcher</label><span class="value" id="mountCountV"></span></div><input id="mountCount" type="range" min="0" max="64" step="1" value="3"></div>
+<div class="control"><div class="labelrow"><label for="mountDia">Durchgangsbohrung Ø</label><span class="value" id="mountDiaV"></span></div><input id="mountDia" type="range" min="3" max="10" step="0.5" value="5"></div>
+<div class="control" id="mountSpacingControl"><div class="labelrow"><label for="mountSpacing">Bohrlochabstand Mitte–Mitte</label><span class="value" id="mountSpacingV"></span></div><input id="mountSpacing" type="range" min="20" max="400" step="1" value="60"></div>
+<div class="control"><div class="labelrow"><label for="headDia">Schraubkopfvertiefung Ø</label><span class="value" id="headDiaV"></span></div><input id="headDia" type="range" min="5" max="14" step="0.5" value="9"></div>
+<div class="control"><div class="labelrow"><label for="headDepth">Schraubkopfvertiefung Tiefe</label><span class="value" id="headDepthV"></span></div><input id="headDepth" type="range" min="1" max="5" step="0.25" value="2.5"></div>
+<canvas id="holeMap" class="holeMap" aria-label="Draufsicht der Befestigungsbohrungen"></canvas><div id="manualHoles" hidden><h2>Bohrungen live verschieben</h2><p class="note">Position in mm entlang der Schienen-Mittelachse ab ihrem Anfang. Bohrungen und Segmentkanten können nicht überlappt werden.</p><div id="holeSliders"></div></div>
+ </section>
+ <section class="section"><h2>Abgeleitete Maße</h2><div class="grid">
+  <div class="field"><label>Coin-Sitz Ø</label><input id="seatRead" readonly></div>
+  <div class="field"><label>Außen-Ø Grundkörper</label><input id="bodyRead" readonly></div>
+  <div class="field"><label>Außen-Ø Schraubring</label><input id="ringRead" readonly></div>
+  <div class="field"><label>Gewindelänge</label><input id="threadRead" readonly></div>
+  <div class="field"><label>Schienenlänge</label><input id="lengthRead" readonly></div>
+  <div class="field"><label>Gewindespiel radial</label><input id="clearRead" readonly></div>
+  <div class="field"><label>Coin-Vertiefung</label><input id="recessRead" readonly></div>
+  <div class="field"><label>Bodenstärke</label><input id="floorRead" readonly></div>
+ <div class="field"><label>Schiene Höhe × Tiefe</label><input id="actualRail" readonly></div><div class="field"><label>Effektive Zungenlänge</label><input id="actualTongue" readonly></div><div class="field"><label>Effektiver Bohrabstand</label><input id="actualHoles" readonly></div>
+ <div class="field"><label>Ring-Ø effektiv</label><input id="actualRing" readonly></div><div class="field"><label>Gelenk-Aufbauhöhe</label><input id="actualJoint" readonly></div>
+ </div><p class="subnote" id="adjustments"></p></section>
+</div>
+</main>
+
+
+<script>
+/* V13: closed parametric boundary surfaces, no stacked/intersecting solids. Units mm. */
+const TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mod=(a,b)=>((a%b)+b)%b;
+function angles(extra=[],n=112){return [...new Set([...Array.from({length:n},(_,i)=>i*TAU/n),...extra.map(a=>mod(a,TAU))].map(a=>Math.round(a*1e10)/1e10))].sort((a,b)=>a-b)}
+function rectAngles(a,b){return [[a,b],[-a,b],[-a,-b],[a,-b]].map(([x,y])=>Math.atan2(y,x))}
+function circle(a,r,z,cx=0){return [cx+r*Math.cos(a),r*Math.sin(a),z]}
+function rectRay(a,w,h,z,cx=0){let c=Math.cos(a),s=Math.sin(a),r=Math.min(w/Math.max(1e-12,Math.abs(c)),h/Math.max(1e-12,Math.abs(s)));return [cx+c*r,s*r,z]}
+class Solid{
+ constructor(){this.v=[];this.f=[];this.lookup=new Map()}
+ ix(p){const key=p.map(x=>Math.round(x*1e6)).join(',');if(!this.lookup.has(key)){this.lookup.set(key,this.v.length);this.v.push(p)}return this.lookup.get(key)}
+ tri(a,b,c){a=this.ix(a);b=this.ix(b);c=this.ix(c);if(a!==b&&b!==c&&c!==a)this.f.push([a,b,c])}
+ quad(a,b,c,d){this.tri(a,b,c);this.tri(a,c,d)}
+ strip(a,b,closed=true){for(let i=0;i<a.length-(closed?0:1);i++){let j=(i+1)%a.length;this.quad(a[i],a[j],b[j],b[i])}}
+ fan(a,center,closed=true){for(let i=0;i<a.length-(closed?0:1);i++)this.tri(center,a[i],a[(i+1)%a.length])}
+ finish(){
+  const edges=new Map();let volume=0;const adj=Array.from({length:this.f.length},()=>[]);
+  for(let i=0;i<this.f.length;i++){const f=this.f[i];for(let j=0;j<3;j++){const a=f[j],b=f[(j+1)%3],k=a<b?a+','+b:b+','+a;let es=edges.get(k);if(!es)edges.set(k,es=[]);es.push([i,a<b?1:-1]);}}
+  for(const es of edges.values()){if(es.length!==2)throw Error('Offene oder mehrfache Kante ('+es.length+')');const [[a,da],[b,db]]=es;adj[a].push([b,-da*db]);adj[b].push([a,-da*db]);}
+  const signs=new Int8Array(this.f.length);let shells=0;for(let i=0;i<signs.length;i++)if(!signs[i]){shells++;signs[i]=1;let q=[i];for(let k=0;k<q.length;k++){let a=q[k];for(let [b,s] of adj[a]){let t=signs[a]*s;if(!signs[b]){signs[b]=t;q.push(b)}else if(signs[b]!==t)throw Error('Nicht orientierbare Oberfläche')}}}
+  if(shells!==1)throw Error('Mehrere getrennte Körper: '+shells);
+  for(let i=0;i<this.f.length;i++){if(signs[i]<0)this.f[i].reverse();const [a,b,c]=this.f[i].map(j=>this.v[j]);const ab=b.map((x,j)=>x-a[j]),ac=c.map((x,j)=>x-a[j]);if(Math.hypot(ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0])<1e-10)throw Error('Degeneriertes Dreieck');volume+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;}
+  if(Math.abs(volume)<1e-6)throw Error('Kein Volumen');if(volume<0)for(let f of this.f)f.reverse();this.volume=Math.abs(volume);this.lookup=null;return this;
+ }
+}
+function dimensions(s){
+ let seat=s.diam/2+s.coinClear,p=s.pitch,clear=s.slideClear,headDia=Math.max(s.headDia,s.mountDia+1.6);
+ let neck=Math.max(s.dovetailBase,s.mountCount?headDia+.55:0),head=Math.max(s.dovetailHead,neck+2);
+ let minor=seat+2.25,td=Math.min(.75,p*.24),major=minor+td,ringR=major+s.threadClear+s.wall;
+ let bodyR=s.holderType==='screw'?minor:seat+2.6,areaR=s.holderType==='screw'?ringR:bodyR;
+ const curved=s.railShape==='round',joint=s.jointType&&s.jointType!=='fixed',arc=curved?clamp(s.arcDegrees||360,30,360)*Math.PI/180:0;
+ const closed=curved&&arc>TAU-1e-6;
+ const floor=2,coinFront=floor+s.thick,threadEnd=Math.max(coinFront+.5,.7+s.threadTurns*p);
+ const grooveDepth=s.dovetailH+clear,grooveHead=head+2*clear+(head-neck)*clear/s.dovetailH,grooveMouth=neck+2*clear;
+ const railH=Math.max(s.railH,grooveHead+5);
+ const holeDepth=s.mountCount?s.headDepth:0,railD=Math.max(s.railD,grooveDepth+holeDepth+2.5);
+ const spacing=Math.max(s.spacing,2*areaR+1),holeSpacing=Math.max(s.mountSpacing,headDia+4);
+ const span=(s.count-1)*spacing,holespan=Math.max(0,s.mountCount-1)*holeSpacing;
+ const segCount=curved?clamp(Math.round(s.segments||1),closed?2:1,64):1;
+ const edgeMargin=headDia/2+2,sep=headDia+4,segGap=curved&&segCount>1?.25:0;
+ // Ensure holders do not overlap as chords on the circle, and leave an insertion margin.
+ let radius=0,railLen=Math.max(100,span+2*areaR+20,holespan+headDia+10);
+ if(curved){
+  const pitchAngle=closed?arc/s.count:arc/Math.max(1,s.count);
+  const holderR=s.count>1?(2*areaR+2)/(2*Math.sin(Math.min(Math.PI,pitchAngle)/2)):0;
+  const minSegLen=Math.max(2*edgeMargin+segGap+4,12);
+  radius=Math.max((s.ringDiameter||300)/2,railH/2+25,holderR,(minSegLen*segCount)/arc,
+    (s.mountCount?Math.ceil(s.mountCount/segCount)*sep+2*edgeMargin+segGap:0)*segCount/arc);
+  railLen=radius*arc;
+ }
+ // Restrict footprint to the disc; ensure bent tongue stays inside rear circle.
+ const tLimit=joint?Math.min(bodyR,16):bodyR;
+ const fits=len=>{let worst=0;for(let x of [-len/2,len/2])for(let y of [-neck/2,neck/2]){
+  let xx=curved?(radius+y)*Math.sin(x/radius):x,yy=curved?(radius+y)*Math.cos(x/radius)-radius:y;
+  worst=Math.max(worst,Math.hypot(xx,yy));}return worst<tLimit-.65};
+ let tongueLen=Math.min(s.sliderLen,joint?26:s.sliderLen,curved&&!closed?Math.max(4,railLen/Math.max(1,s.count)-1):Infinity);
+ while(!fits(tongueLen)&&tongueLen>4)tongueLen-=.25;
+ if(!fits(tongueLen))throw Error('Schwalbenschwanz passt nicht auf den gewählten Coin.');
+ const jGap=s.jointGap||.35,jAx=s.jointAxial||.45,jB=1.8,jStem=4.4,jHead=6,jPinHeight=6.5,jAmp=s.jointType==='detent'?.62:0;
+ const jointOffset=joint?jB+jPinHeight+jAx+jHead+jGap+1.1:0;
+ let d={...s,seat,p,neck,head,minor,td,major,ringR,bodyR,areaR,tongueLen,floor,coinFront,threadEnd,grooveDepth,grooveHead,grooveMouth,railH,railD,holeDepth,spacing,holeSpacing,railLen,headDia,clear,curved,arc,closed,radius,segCount,segGap,edgeMargin,sep,joint,jGap,jAx,jB,jStem,jHead,jPinHeight,jAmp,jointOffset};
+ d.bounds=Array.from({length:segCount},(_,i)=>[i*railLen/segCount+(i>0||closed?segGap/2:0),(i+1)*railLen/segCount-(i<segCount-1||closed?segGap/2:0)]);
+ d.holes=holePositions(d,s.manualPositions||[]);
+ return d;
+}
+// Compute an XY print footprint using the full annular envelope, including rail width.
+// Orientation is chosen in 0.5-degree steps; the same rotation is used for STL export.
+function bedSpec(s){
+ const x=clamp(Number(s.bedX)||200,50,1000),y=clamp(Number(s.bedY)||200,50,1000);
+ const margin=clamp(Number.isFinite(Number(s.bedMargin))?Number(s.bedMargin):5,0,20);
+ return {x,y,margin,w:x-2*margin,h:y-2*margin};
+}
+function annulusFootprint(d,span,turn){
+ const lo=-span/2-turn,hi=span/2-turn,r0=d.radius-d.railH/2,r1=d.radius+d.railH/2;
+ let pts=[lo,hi];
+ for(let k=Math.ceil(lo/(Math.PI/2));k<=Math.floor(hi/(Math.PI/2));k++)pts.push(k*Math.PI/2);
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(const a of pts)for(const r of [r0,r1]){const x=r*Math.sin(a),y=r*Math.cos(a);xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);}
+ return {width:xmax-xmin,height:ymax-ymin};
+}
+function preferredBedAngle(d,span,bed){
+ let best=null;for(let i=0;i<=180;i++){
+  const t=i*Math.PI/360;
+  const f=d.curved?annulusFootprint(d,span,t):{width:d.railLen*Math.cos(t)+d.railH*Math.sin(t),height:d.railLen*Math.sin(t)+d.railH*Math.cos(t)};
+  const score=Math.max(f.width/bed.w,f.height/bed.h);
+  if(!best||score<best.score-1e-10)best={...f,score,turn:t,fits:score<=1+1e-9};
+ }return best;
+}
+function railBedPlan(d,i,mesh=null){
+ const [a,b]=d.bounds[i],bed=bedSpec(d);
+ const layout=preferredBedAngle(d,d.curved?(b-a)/d.radius:0,bed);
+ const turn=layout.turn+(d.curved?((a+b)/2-d.railLen/2)/d.radius:0);
+ if(!mesh)return {...layout,turn};
+ // Measure actual exported vertex envelope in the selected XY orientation.
+ const c=Math.cos(turn),s=Math.sin(turn);let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(const [x,y] of mesh.v){const u=x*c-y*s,v=x*s+y*c;xmin=Math.min(xmin,u);xmax=Math.max(xmax,u);ymin=Math.min(ymin,v);ymax=Math.max(ymax,v);}
+ const width=xmax-xmin,height=ymax-ymin,score=Math.max(width/bed.w,height/bed.h);
+ return {width,height,turn,score,fits:score<=1+1e-8};
+}
+function rotateForBed(mesh,turn){
+ const c=Math.cos(turn),s=Math.sin(turn);
+ return {...mesh,v:mesh.v.map(([x,y,z])=>[x*c-y*s,x*s+y*c,z])};
+}
+function recommendedSegments(s){
+ if(s.railShape!=='round')return null;
+ const n0=Number(s.arcDegrees)>=360?2:1;
+ // Re-evaluate the real model dimensions and mounting-hole feasibility at each count.
+ // The maximum span is enough, since each segment has the same radial cross section.
+ for(let n=n0;n<=64;n++){
+  let d;try{d=dimensions({...s,segments:n});}catch(e){continue}
+  const longest=d.bounds.reduce((m,[a,b])=>Math.max(m,b-a),0);
+  const plan=preferredBedAngle(d,longest/d.radius,bedSpec(d));
+  if(plan.fits)return {n,radius:d.radius,plan,bed:bedSpec(d)};
+ }return null;
+}
+function legalIntervals(d,others=[]){
+ let intervals=d.bounds.map(([a,b])=>[a+d.edgeMargin,b-d.edgeMargin]).filter(([a,b])=>b>=a);
+ for(const x of others){
+  const forbidden=[x-d.sep,x+d.sep],out=[];
+  for(const [a,b] of intervals){if(forbidden[1]<=a||forbidden[0]>=b)out.push([a,b]);else{
+   if(a<=forbidden[0])out.push([a,forbidden[0]]);
+   if(b>=forbidden[1])out.push([forbidden[1],b]);
+  }}intervals=out;
+ }return intervals;
+}
+function nearestLegal(d,x,others=[]){
+ const I=legalIntervals(d,others);if(!I.length)return null;
+ return I.map(([a,b])=>clamp(x,a,b)).reduce((best,v)=>Math.abs(v-x)<Math.abs(best-x)?v:best);
+}
+function holePositions(d,manual){
+ let targets=Array.from({length:d.mountCount},(_,i)=>{
+  if(d.holeMode==='manual'&&Number.isFinite(manual[i]))return manual[i]*d.railLen;
+  if(d.curved&&d.holeMode!=='spacing')return (i+.5)*d.railLen/d.mountCount;
+  return d.railLen/2+(i-(d.mountCount-1)/2)*Math.min(d.holeSpacing,Math.max(d.sep,(d.railLen-2*d.edgeMargin)/Math.max(1,d.mountCount-1)));
+ });
+ const out=[];
+ for(const t of targets){const x=nearestLegal(d,t,out);if(x===null)throw Error('Nicht genügend Platz für alle Bohrungen. Anzahl reduzieren oder Ring vergrößern.');out.push(x)}
+ return out;
+}
+function bendLocal(d,[x,y,z]){
+ if(!d.curved)return [x,y,z];
+ return [(d.radius+y)*Math.sin(x/d.radius),(d.radius+y)*Math.cos(x/d.radius)-d.radius,z];
+}
+function pathPoint(d,[x,y,z]){
+ if(!d.curved)return [x-d.railLen/2,y,z];
+ const a=(x-d.railLen/2)/d.radius;
+ return [(d.radius+y)*Math.sin(a),(d.radius+y)*Math.cos(a),z];
+}
+function rearWithTongue(m,d,A,R){
+ const a=d.tongueLen/2,b=d.neck/2,c=d.head/2;
+ const rim=A.map(t=>circle(t,R,0)),neck=A.map(t=>bendLocal(d,rectRay(t,a,b,0))),head=A.map(t=>bendLocal(d,rectRay(t,a,c,-d.dovetailH)));
+ m.strip(rim,neck);m.strip(neck,head);m.fan(head,[0,0,-d.dovetailH]);return rim;
+}
+/* Captive split spring pin, in a blind socket. All surfaces are connected per component.
+   At neutral print angle lobes and recesses line up with the prescribed radial clearance. */
+const JTEETH=16;
+function pinHeadAt(d,z){return d.jStem+(d.jHead-d.jStem)*clamp((z-4.1)/1.9,0,1)}
+function bumpEnvelope(z){return clamp(Math.min((z-.6)/1.4,(4.1-z)/.9),0,1)}
+function lobe(a){const nearest=Math.min(Math.abs(Math.atan2(Math.sin(a),Math.cos(a))),Math.abs(Math.atan2(Math.sin(a-Math.PI),Math.cos(a-Math.PI))));return nearest<=Math.PI/(2*JTEETH)?Math.max(0,Math.cos(JTEETH*a)):0}
+function socketLobe(a){return Math.max(0,Math.cos(JTEETH*a))}
+function pinRadius(d,a,z){return pinHeadAt(d,z)+d.jAmp*bumpEnvelope(z)*lobe(a)}
+function socketRadius(d,a,z){return pinHeadAt(d,z)+d.jGap+d.jAmp*bumpEnvelope(z)*socketLobe(a)}
+function jointAngles(d,withTongue=false){
+ const extra=[Math.PI,Math.PI/2,3*Math.PI/2,Math.PI/2-.20,Math.PI/2+.20,3*Math.PI/2-.20,3*Math.PI/2+.20];
+ if(withTongue)extra.push(...rectAngles(d.tongueLen/2,d.neck/2),...rectAngles(d.tongueLen/2,d.head/2));
+ // Identical angular grid on socket and pin (radial clearance remains consistent).
+ return angles([...extra,...rectAngles(d.tongueLen/2,d.neck/2),...rectAngles(d.tongueLen/2,d.head/2)],128);
+}
+function rearSocket(m,d,A,R){
+ const bottom=d.jB+d.jAx-d.jointOffset,br=8.5;
+ const rim=A.map(a=>circle(a,R,0)),bossTop=A.map(a=>circle(a,br,0)),bossBottom=A.map(a=>circle(a,br,bottom));
+ m.strip(rim,bossTop);m.strip(bossTop,bossBottom);
+ const levels=[d.jAx,...[.6,2,3.2,4.1,6,6.5].filter(z=>z>d.jAx+1e-6),d.jPinHeight+d.jAx];
+ let prev=bossBottom;
+ for(const z of levels){const ring=A.map(a=>circle(a,socketRadius(d,a,z),d.jB+z-d.jointOffset));m.strip(prev,ring);prev=ring}
+ // Tapered closed roof: avoids a wide flat bridge immediately over the captive pin.
+ const roofZ=d.jB+d.jPinHeight+d.jAx-d.jointOffset+d.jHead+d.jGap;
+ m.fan(prev,[0,0,roofZ]);return rim;
+}
+function pivotSlide(d){
+ const m=new Solid(),A=jointAngles(d,true),N=A.length;
+ const neckMax=Math.max(...[-1,1].flatMap(x=>[-1,1].map(y=>Math.hypot(...bendLocal(d,[x*d.tongueLen/2,y*d.neck/2,0]).slice(0,2)))));
+ let R=Math.max(10,neckMax+.75);
+ const rim=rearWithTongue(m,d,A,R),top=A.map(a=>circle(a,R,d.jB)),inside=A.map(a=>circle(a,2.85,d.jB)),outside=A.map(a=>circle(a,pinRadius(d,a,0),d.jB));
+ m.strip(rim,top);m.fan(inside,[0,0,d.jB]);m.strip(outside,top);
+ const active=a=>Math.abs(Math.cos(a))>Math.sin(.20);
+ const sections=[];let current=[];
+ for(let i=0;i<N;i++){const j=(i+1)%N,mid=(A[i]+(j?A[j]:A[0]+TAU))/2;if(active(mid))sections.push(i);else m.quad(inside[i],outside[i],outside[j],inside[j]);}
+ const set=new Set(sections),levels=[0,.6,2,3.2,4.1,6,6.5];
+ const ir=(i,z)=>circle(A[i],2.85,d.jB+z),orr=(i,z)=>circle(A[i],pinRadius(d,A[i],z),d.jB+z);
+ for(const i of sections){const j=(i+1)%N;
+  for(let k=0;k<levels.length-1;k++){let a=levels[k],b=levels[k+1];m.quad(ir(i,a),ir(j,a),ir(j,b),ir(i,b));m.quad(orr(i,a),orr(j,a),orr(j,b),orr(i,b));}
+  const z=levels.at(-1);m.quad(ir(i,z),orr(i,z),orr(j,z),ir(j,z));
+  if(!set.has((i-1+N)%N))for(let k=0;k<levels.length-1;k++){let a=levels[k],b=levels[k+1];m.quad(ir(i,a),orr(i,a),orr(i,b),ir(i,b))}
+  if(!set.has(j))for(let k=0;k<levels.length-1;k++){let a=levels[k],b=levels[k+1];m.quad(ir(j,a),orr(j,a),orr(j,b),ir(j,b))}
+ }
+ return m.finish();
+}
+function holderRear(m,d,A,R){return d.joint?rearSocket(m,d,A,R):rearWithTongue(m,d,A,R)}
+function threadRadius(d,a,z,female=false){
+ // Continuous trapezoidal helical radial surface. Ends taper into the same solid collar.
+ const q=Math.abs(mod(z/d.p-a/TAU+.5,1)-.5);
+ const flank=clamp((.36-q)/.26,0,1);
+ const fade=clamp(Math.min((z-.25)/(.45*d.p),(d.threadEnd-z)/(.45*d.p)),0,1);
+ return d.minor+d.td*(flank*fade+(female?1-fade:0));
+}
+function screwBody(d){
+ const m=new Solid(),A=d.joint?jointAngles(d):angles([...rectAngles(d.tongueLen/2,d.neck/2),...rectAngles(d.tongueLen/2,d.head/2)]);
+ let prev=holderRear(m,d,A,d.minor);
+ const n=Math.ceil(d.threadEnd/d.p*30);
+ for(let i=1;i<=n;i++){const z=d.threadEnd*i/n,cur=A.map(a=>circle(a,threadRadius(d,a,z),z));m.strip(prev,cur);prev=cur}
+ const top=A.map(a=>circle(a,d.seat,d.threadEnd)),floor=A.map(a=>circle(a,d.seat,d.floor));
+ m.strip(prev,top);m.strip(top,floor);m.fan(floor,[0,0,d.floor]);return m.finish();
+}
+function screwCap(d){
+ // Mating thread follows exactly the male profile with radial clearance. Flange includes
+ // a continuous annular retaining skirt reaching the coin face, not a floating lip.
+ const m=new Solid(),A=d.joint?jointAngles(d):angles([...rectAngles(d.tongueLen/2,d.neck/2),...rectAngles(d.tongueLen/2,d.head/2)]);
+ const start=.35,end=d.threadEnd+.35,front=end+1.8,lipZ=d.coinFront+.25,aperture=d.diam/2-d.overlap,skirtR=d.seat-.12;
+ let outer0=A.map(a=>circle(a,d.ringR,start)),prev=A.map(a=>circle(a,threadRadius(d,a,start,true)+d.threadClear,start));m.strip(outer0,prev);
+ const n=Math.ceil((end-start)/d.p*30);
+ for(let i=1;i<=n;i++){const z=start+(end-start)*i/n,cur=A.map(a=>circle(a,threadRadius(d,a,z,true)+d.threadClear,z));m.strip(prev,cur);prev=cur}
+ // Underside of flange to skirt, then skirt tip and visible aperture.
+ const under=A.map(a=>circle(a,skirtR,end)),tip=A.map(a=>circle(a,skirtR,lipZ)),tipInner=A.map(a=>circle(a,aperture,lipZ)),faceInner=A.map(a=>circle(a,aperture,front)),outer1=A.map(a=>circle(a,d.ringR,front));
+ for(const next of [under,tip,tipInner,faceInner,outer1,outer0]){m.strip(prev,next);prev=next}
+ return m.finish();
+}
+function openBody(d){
+ const m=new Solid(),A=d.joint?jointAngles(d):angles([...rectAngles(d.tongueLen/2,d.neck/2),...rectAngles(d.tongueLen/2,d.head/2),Math.PI]);
+ // Angles run counterclockwise; upper half 0..pi, lower pi..2pi.
+ const k=A.findIndex(a=>Math.abs(a-Math.PI)<1e-8),U=A.slice(0,k+1),L=[...A.slice(k),A[0]];
+ const R=d.bodyR,F=d.floor,inner=d.seat,lip=d.diam/2-d.overlap,lipZ=d.coinFront+.35,top=lipZ+1.35;
+ holderRear(m,d,A,R);
+ const ring=(arr,r,z)=>arr.map(a=>circle(a,r,z)),u0=ring(U,R,0),uF=ring(U,R,F),l0=ring(L,R,0),lF=ring(L,R,F),lTop=ring(L,R,top),lIn=ring(L,inner,F),lInTop=ring(L,inner,lipZ),lLip=ring(L,lip,lipZ),lLipTop=ring(L,lip,top);
+ m.strip(u0,uF,false);m.strip(l0,lF,false);m.strip(lF,lTop,false);m.strip(lTop,lLipTop,false);m.strip(lLipTop,lLip,false);m.strip(lLip,lInTop,false);m.strip(lInTop,lIn,false);
+ // Back wall front surface includes both halves, with radial boundaries at each end.
+ const center=[0,0,F];
+ for(let i=0;i<U.length-1;i++){
+  if(i===0){m.tri(center,lIn[lIn.length-1],uF[1]);m.tri(lIn[lIn.length-1],uF[0],uF[1]);}
+  else if(i===U.length-2){m.tri(center,uF[i],lIn[0]);m.tri(lIn[0],uF[i],uF[i+1]);}
+  else m.tri(center,uF[i],uF[i+1]);
+ }
+ m.fan(lIn,center,false);
+ // End caps at each horizontal end. Fan around a point inside the cross-section, but split
+ // into lower cradle rectangle plus front lip rectangle to avoid concave fan triangles.
+ for(let i of [0,L.length-1]){
+  const sign=i===0?-1:1,pt=(r,z)=>[sign*r,0,z];
+  const a=pt(inner,F),b=pt(R,F),c=pt(R,top),e=pt(inner,lipZ),f=pt(lip,lipZ),g=pt(lip,top);
+  // triangulate concave L polygon without adding unmatched boundary vertices.
+  m.tri(a,b,e);m.tri(b,c,e);m.tri(c,g,e);m.tri(g,f,e);
+ }
+ return m.finish();
+}
+// Triangulate ring between a circular bore and a rectangle with arbitrary
+// longitudinal subdivisions; no T-junctions at curved profile faces.
+function rectHoleFace(m,cx,hy,z,ring,A,cuts){
+ const a=cuts[0],b=cuts.at(-1);
+ const outer=[...cuts.map(x=>[x,hy,z]),...cuts.slice().reverse().map(x=>[x,-hy,z])].map(p=>({p,t:mod(Math.atan2(p[1],p[0]-cx),TAU)})).sort((u,v)=>u.t-v.t);
+ const first=outer[0].t,ii=A.findIndex(t=>Math.abs(t-first)<1e-8);
+ if(ii<0)throw Error('Bohrungsnetz');
+ const inner=Array.from({length:A.length+1},(_,i)=>({p:ring[(ii+i)%A.length],t:A[(ii+i)%A.length]+(ii+i>=A.length?TAU:0)}));
+ outer.push({p:outer[0].p,t:first+TAU});
+ let i=0,j=0;
+ while(i<outer.length-1||j<inner.length-1){
+  const ot=outer[i+1]?.t??Infinity,it=inner[j+1]?.t??Infinity;
+  if(Math.abs(ot-it)<1e-8){m.quad(outer[i].p,outer[i+1].p,inner[j+1].p,inner[j].p);i++;j++}
+  else if(ot<it){m.tri(outer[i].p,outer[i+1].p,inner[j].p);i++}
+  else{m.tri(outer[i].p,inner[j+1].p,inner[j].p);j++}
+ }
+}
+function railSegment(d,start,end,holes){
+ const m=new Solid(),halfH=d.railH/2,gm=d.grooveMouth/2,gh=d.grooveHead/2,F=-d.grooveDepth,B=-d.railD;
+ const P=[[-halfH,B],[halfH,B],[halfH,0],[gm,0],[gh,F],[-gh,F],[-gm,0],[-halfH,0]],pt=(x,i)=>[x,...P[i]];
+ const r=d.mountDia/2,R=d.headDia/2,h=R+1.5;
+ const cells=[];let x=start;
+ for(const c of holes.slice().sort((a,b)=>a-b)){const a=c-h,b=c+h;if(a-x>1e-6)cells.push([x,a,null]);cells.push([a,b,c]);x=b}
+ if(end-x>1e-6)cells.push([x,end,null]);
+ for(const [a,b,c] of cells){
+  const n=d.curved?Math.max(1,Math.ceil((b-a)/Math.min(3,d.radius*.035))):1,cuts=Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+  for(let k=0;k<n;k++)for(let i=0;i<8;i++){if(c!==null&&(i===0||i===4))continue;let j=(i+1)%8;m.quad(pt(cuts[k],i),pt(cuts[k+1],i),pt(cuts[k+1],j),pt(cuts[k],j))}
+  if(c===null)continue;
+  const A=angles([...rectAngles(h,gh),...rectAngles(h,halfH)],80),S=F-d.holeDepth;
+  const drill=(a,r,z)=>{if(!d.curved)return circle(a,r,z,c);const x=r*Math.cos(a),y=r*Math.sin(a);return [c+d.radius*Math.atan2(x,d.radius+y),Math.hypot(x,d.radius+y)-d.radius,z]};
+  const upper=A.map(t=>drill(t,R,F)),shoulder=A.map(t=>drill(t,R,S)),bore=A.map(t=>drill(t,r,S)),bottom=A.map(t=>drill(t,r,B));
+  rectHoleFace(m,c,gh,F,upper,A,cuts);m.strip(upper,shoulder);m.strip(shoulder,bore);m.strip(bore,bottom);rectHoleFace(m,c,halfH,B,bottom,A,cuts);
+ }
+ for(const x of [start,end]){
+  const p=P.map((_,i)=>pt(x,i));for(const t of [[0,1,4],[0,4,5],[1,2,4],[2,3,4],[0,5,7],[5,6,7]])m.tri(...t.map(i=>p[i]));
+ }
+ m.v=m.v.map(v=>pathPoint(d,v));return m.finish();
+}
+function makeParts(s,previous){
+ let d=dimensions(s);
+ const key=JSON.stringify([d.holderType,d.diam,d.thick,d.overlap,d.coinClear,d.pitch,d.threadClear,d.threadTurns,d.wall,d.dovetailH,d.neck,d.head,d.tongueLen,d.curved,d.radius,d.jointType,d.jGap,d.jAx]);
+ const rails=d.bounds.map(([a,b])=>railSegment(d,a,b,d.holes.filter(x=>x>a&&x<b)));
+ if(previous?.key===key)return {...previous,d,rails,rail:rails[0]};
+ return {key,d,body:d.holderType==='screw'?screwBody(d):openBody(d),cap:d.holderType==='screw'?screwCap(d):null,pivot:d.joint?pivotSlide(d):null,rails,rail:rails[0]};
+}
+function alignmentKey(d){
+ const len=Math.max(12,Math.min(36,d.railLen/d.segCount*.70)),q={...d,tongueLen:len},m=new Solid(),A=angles([...rectAngles(len/2,q.neck/2),...rectAngles(len/2,q.head/2)]);
+ const R=Math.max(...[-1,1].flatMap(x=>[-1,1].map(y=>Math.hypot(...bendLocal(q,[x*len/2,y*q.neck/2,0]).slice(0,2)))))+1.5;
+ const rim=rearWithTongue(m,q,A,R),top=A.map(a=>circle(a,R,3));m.strip(rim,top);m.fan(top,[0,0,3]);return m.finish();
+}
+function shifted(mesh,z){return {v:mesh.v.map(p=>[p[0],p[1],p[2]+z]),f:mesh.f}}
+function combined(meshes){const v=[],f=[];for(const m of meshes){const offset=v.length;for(const p of m.v)v.push(p);for(const t of m.f)f.push(t.map(i=>i+offset))}return {v,f}}
+function stlBuffer(mesh,flip=false){
+ const coords=mesh.v.map(([x,y,z])=>flip?[x,-y,-z]:[x,y,z]),minZ=coords.reduce((z,p)=>Math.min(z,p[2]),Infinity),minX=coords.reduce((z,p)=>Math.min(z,p[0]),Infinity),maxX=coords.reduce((z,p)=>Math.max(z,p[0]),-Infinity),minY=coords.reduce((z,p)=>Math.min(z,p[1]),Infinity),maxY=coords.reduce((z,p)=>Math.max(z,p[1]),-Infinity),center=[(minX+maxX)/2,(minY+maxY)/2,minZ],buf=new ArrayBuffer(84+50*mesh.f.length),dv=new DataView(buf);
+ dv.setUint32(80,mesh.f.length,true);
+ for(let i=0;i<mesh.f.length;i++){const [a,b,c]=mesh.f[i].map(j=>coords[j]),off=84+50*i,u=b.map((v,j)=>v-a[j]),v=c.map((v,j)=>v-a[j]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;
+  let vals=[...n.map(t=>t/l),...a,...b,...c];for(let j=0;j<12;j++)dv.setFloat32(off+j*4,vals[j]-(j>=3?center[j%3]:0),true);
+ }
+ return buf;
+}
+
+const $=id=>document.getElementById(id);
+const ids=['diam','thick','overlap','coinClear','pitch','threadClear','threadTurns','wall','count','spacing','railH','railD','dovetailH','dovetailBase','dovetailHead','slideClear','sliderLen','mountCount','mountDia','mountSpacing','headDia','headDepth','ringDiameter','arcDegrees','segments','jointGap','jointAxial','plateAngle','bedX','bedY','bedMargin'];
+let parts=null,timer=null,mode='assembly',showCoin=false,az=.20,el=.23,zoom=1,gl=null,program=null,gpu={},drag=new Map(),lastDist=0,dirty=false,manualPositions=[],selectedHole=-1,selectedSegment=0,holeRows=[],bedPlans=[],bedRecommendation=null;
+const canvas=$('view'),fmt=(x,n=2)=>Number(x.toFixed(n)).toLocaleString('de-DE'),mm=x=>fmt(x)+' mm';
+const status=(s,error=false)=>{$('status').textContent=s;$('status').classList.toggle('error',error)};
+function inputState(){return {...Object.fromEntries(ids.map(id=>[id,+$(id).value])),holderType:$('holderType').value,railShape:$('railShape').value,holeMode:$('holeMode').value,jointType:$('jointType').value,manualPositions:manualPositions.slice()}}
+function norm(v){const l=Math.hypot(...v)||1;return v.map(x=>x/l)}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function sub(a,b){return a.map((v,i)=>v-b[i])}
+function dot(a,b){return a.reduce((s,v,i)=>s+v*b[i],0)}
+function initGL(){
+ gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});if(!gl){$('previewError').hidden=false;return}
+ const shader=(type,source)=>{let o=gl.createShader(type);gl.shaderSource(o,source);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ const vs=shader(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;uniform mat4 vp;uniform vec3 offset;uniform float turn;varying vec3 N;varying vec3 P;void main(){float c=cos(turn),s=sin(turn);mat2 r=mat2(c,s,-s,c);P=vec3(r*p.xy,p.z)+offset;N=vec3(r*n.xy,n.z);gl_Position=vp*vec4(P,1.0);}`);
+ const fs=shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 N;varying vec3 P;uniform vec3 color;uniform vec3 eye;void main(){vec3 normal=normalize(N);vec3 light=normalize(vec3(.4,.8,.9));float a=max(dot(normal,light),0.0);float b=max(dot(normal,normalize(vec3(-.6,.5,-1.))),0.0);vec3 h=normalize(light+normalize(eye-P));float sp=pow(max(dot(normal,h),0.0),24.0);gl_FragColor=vec4(color*(.40+.62*a+.27*b)+vec3(.17)*sp,1.0);}`);
+ program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(.075,.085,.105,1);
+}
+function upload(mesh){
+ const data=new Float32Array(mesh.f.length*18);let k=0;
+ for(const f of mesh.f){let [a,b,c]=f.map(i=>mesh.v[i]),n=norm(cross(sub(b,a),sub(c,a)));for(const v of [a,b,c]){data.set(v,k);data.set(n,k+3);k+=6}}
+ let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {buf:b,n:data.length/6,mesh};
+}
+function coinMesh(d){let m=new Solid(),A=angles([],112),a=A.map(t=>circle(t,d.diam/2,d.floor+.03)),b=A.map(t=>circle(t,d.diam/2,d.coinFront+.03));m.strip(a,b);m.fan(a,[0,0,d.floor+.03]);m.fan(b,[0,0,d.coinFront+.03]);return m.finish()}
+function refreshGPU(){
+ if(!gl||!parts)return;
+ let next={body:parts.body,pivot:parts.pivot,cap:parts.cap,coin:gpu.coin?.key===parts.key?gpu.coin.mesh:coinMesh(parts.d)};
+ parts.rails.forEach((m,i)=>next['rail'+i]=m);
+ for(let key in gpu)if(!next[key]||next[key]!==gpu[key].mesh){gl.deleteBuffer(gpu[key].buf);delete gpu[key]}
+ for(let [key,m] of Object.entries(next))if(m&&!gpu[key])gpu[key]=upload(m);
+ gpu.coin.key=parts.key;draw();
+}
+function mult(a,b){let r=new Float32Array(16);for(let c=0;c<4;c++)for(let row=0;row<4;row++)for(let k=0;k<4;k++)r[c*4+row]+=a[k*4+row]*b[c*4+k];return r}
+function holderPlacement(d,i){
+ const x=d.curved?(i+.5)*d.railLen/d.count:d.railLen/2+(i-(d.count-1)/2)*d.spacing;
+ const pos=pathPoint(d,[x,0,0]),slideAngle=d.curved?-(x-d.railLen/2)/d.radius:0;
+ const desired=+$('plateAngle').value*Math.PI/180;
+ const rel=d.joint?(d.jointType==='detent'?Math.round((desired-slideAngle)/(TAU/JTEETH))*(TAU/JTEETH):desired-slideAngle):0;
+ return {pos,slideAngle,frontAngle:slideAngle+rel};
+}
+function viewBounds(d,assembly){
+ let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];function add(x,y,r=0){lo[0]=Math.min(lo[0],x-r);lo[1]=Math.min(lo[1],y-r);hi[0]=Math.max(hi[0],x+r);hi[1]=Math.max(hi[1],y+r)}
+ if(mode==='rail'||mode==='segment'||assembly){for(const m of (mode==='segment'?[parts.rails[selectedSegment]||parts.rails[0]]:parts.rails))for(const p of m.v)add(p[0],p[1]);}
+ if(assembly)for(let i=0;i<d.count;i++){const {pos}=holderPlacement(d,i);add(pos[0],pos[1],d.areaR)}
+ if(!assembly&&!['rail','segment'].includes(mode))add(0,0,mode==='pivot'?Math.max(15,d.tongueLen/2+3):d.areaR);
+ return {width:Math.max(15,hi[0]-lo[0]),height:Math.max(15,hi[1]-lo[1]),center:[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2]}
+}
+function draw(){
+ if(!gl||!parts)return;
+ let w=Math.max(1,Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2))),h=Math.max(1,Math.round(canvas.clientHeight*Math.min(devicePixelRatio,2)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+ let d=parts.d,assembly=mode==='assembly'||mode==='exploded',b=viewBounds(d,assembly),aspect=w/h;
+ const radius=Math.max(b.height*.62,b.width*.62/aspect,16)*(mode==='exploded'?1.25:1),distance=radius/Math.tan(.34)/zoom;
+ const target=[...b.center,mode==='rail'||mode==='segment'?-d.railD/2:mode==='cap'?d.threadEnd/2:mode==='exploded'?d.jointOffset+10:mode==='pivot'?2:mode==='body'?0:d.jointOffset/2];
+ const eye=target.map((v,i)=>v+distance*[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)][i]);
+ const z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);
+ const view=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
+ const near=.5,far=distance+Math.max(b.width,b.height)*5+500,f=1/Math.tan(.34),persp=new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
+ gl.uniformMatrix4fv(gl.getUniformLocation(program,'vp'),false,mult(persp,view));gl.uniform3fv(gl.getUniformLocation(program,'eye'),eye);
+ const locP=gl.getAttribLocation(program,'p'),locN=gl.getAttribLocation(program,'n'),offLoc=gl.getUniformLocation(program,'offset'),colorLoc=gl.getUniformLocation(program,'color'),turnLoc=gl.getUniformLocation(program,'turn');
+ function render(k,offset,color,turn=0){let o=gpu[k];if(!o)return;gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);gl.enableVertexAttribArray(locP);gl.enableVertexAttribArray(locN);gl.vertexAttribPointer(locP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(locN,3,gl.FLOAT,false,24,12);gl.uniform3fv(offLoc,offset);gl.uniform3fv(colorLoc,color);gl.uniform1f(turnLoc,turn);gl.drawArrays(gl.TRIANGLES,0,o.n)}
+ if(mode==='rail'||mode==='segment'||assembly)parts.rails.forEach((r,i)=>{
+  if(mode==='segment'&&i!==selectedSegment)return;
+  const colors=[[.30,.46,.60],[.37,.53,.66],[.28,.41,.54],[.40,.56,.67]];
+  render('rail'+i,[0,0,mode==='exploded'?-12:0],colors[i%colors.length]);
+ });
+ if(mode==='body'){render('body',[0,0,0],[.65,.69,.74]);if(showCoin)render('coin',[0,0,0],[.87,.66,.30]);}
+ if(mode==='pivot')render('pivot',[0,0,0],[.77,.57,.29]);
+ if(assembly){for(let i=0;i<d.count;i++){
+  const {pos,slideAngle,frontAngle}=holderPlacement(d,i),explode=mode==='exploded',z=d.jointOffset+(explode&&d.joint?16:0);
+  if(parts.pivot)render('pivot',[pos[0],pos[1],0],[.76,.55,.29],slideAngle);
+  render('body',[pos[0],pos[1],z],[.65,.69,.74],frontAngle);
+  if(showCoin)render('coin',[pos[0],pos[1],z],[.87,.66,.30],frontAngle);
+  if(parts.cap)render('cap',[pos[0],pos[1],z+(explode?25:0)],[.39,.45,.53],frontAngle);
+ }}
+ if(mode==='cap')render('cap',[0,0,0],[.53,.61,.70]);
+}
+function viewMode(m,a=.20,e=.23){mode=m;az=a;el=e;zoom=1;$('viewMode').value=m;draw()}
+function setRead(id,v){$(id).value=v}
+function drawHoleMap(d,positions=d.holes){
+ const cv=$('holeMap'),ctx=cv.getContext('2d');if(!ctx)return;
+ const w=cv.width=Math.max(260,cv.clientWidth||300)*2,h=cv.height=(d.curved?190:65)*2;ctx.clearRect(0,0,w,h);ctx.fillStyle='#11151c';ctx.fillRect(0,0,w,h);
+ // Calculate bounding box of path and map with a consistent scale.
+ const path=Array.from({length:241},(_,i)=>pathPoint(d,[d.railLen*i/240,0,0])),xs=path.map(p=>p[0]),ys=path.map(p=>p[1]);
+ const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+ const scale=Math.min((w-52)/(xmax-xmin+d.railH+1),(h-40)/(ymax-ymin+d.railH+1));
+ const xy=x=>{const p=pathPoint(d,[x,0,0]);return [w/2+(p[0]-(xmin+xmax)/2)*scale,h/2-(p[1]-(ymin+ymax)/2)*scale]};
+ for(let i=0;i<d.bounds.length;i++){const [a,b]=d.bounds[i];ctx.strokeStyle=i%2?'#688399':'#466175';ctx.lineWidth=Math.max(6,d.railH*scale);ctx.lineCap='butt';ctx.beginPath();for(let j=0;j<=120;j++){let p=xy(a+(b-a)*j/120);j?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.stroke();ctx.strokeStyle='#202e3a';ctx.lineWidth=Math.max(3,d.grooveMouth*scale);ctx.stroke()}
+ positions.forEach((x,i)=>{const [px,py]=xy(x),r=Math.max(8,d.headDia/2*scale);ctx.beginPath();ctx.arc(px,py,r,0,TAU);ctx.fillStyle=i===selectedHole?'#e7bd72':'#a7bac9';ctx.fill();ctx.beginPath();ctx.arc(px,py,Math.max(3,d.mountDia/2*scale),0,TAU);ctx.fillStyle='#10151c';ctx.fill();ctx.fillStyle='#f6e5c7';ctx.font='bold 21px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),px,py-r-12);});
+}
+function syncHoleRows(d){
+ const visible=$('holeMode').value==='manual';$('manualHoles').hidden=!visible;
+ if(holeRows.length!==d.mountCount){
+  $('holeSliders').replaceChildren();holeRows=[];
+  for(let i=0;i<d.mountCount;i++){
+   const row=document.createElement('div');row.className='control';row.innerHTML='<div class="labelrow"><label for="holePos'+i+'">Bohrung '+(i+1)+'</label><span class="value"></span></div><div class="holeInput"><input type="range" id="holePos'+i+'" step=".1"><input type="number" step=".1" aria-label="Bohrung '+(i+1)+' Position in mm"></div>';
+   const range=row.querySelector('input[type=range]'),number=row.querySelector('input[type=number]'),label=row.querySelector('.value');
+   $('holeSliders').appendChild(row);holeRows.push({range,number,label});
+   range.addEventListener('input',()=>moveHole(i,+range.value));number.addEventListener('change',()=>moveHole(i,+number.value));
+  }
+ }
+ for(let i=0;i<holeRows.length;i++){const r=holeRows[i],v=d.holes[i];r.range.min=d.edgeMargin;r.range.max=d.railLen-d.edgeMargin;r.number.min=0;r.number.max=d.railLen;setHoleRow(i,v,d)}
+ drawHoleMap(d);
+}
+function setHoleRow(i,x,d){
+ const r=holeRows[i];if(!r)return;
+ r.range.value=x;r.number.value=Number(x.toFixed(1));r.label.textContent=mm(x)+(d.curved?' · '+fmt(x/d.radius*180/Math.PI,1)+'°':'');
+}
+function moveHole(i,x){
+ if(!parts)return;
+ const d=parts.d,positions=manualPositions.length===d.mountCount?manualPositions.map(v=>v*d.railLen):d.holes.slice();
+ const next=nearestLegal(d,x,positions.filter((_,k)=>k!==i));if(next===null)return;
+ positions[i]=next;manualPositions=positions.map(v=>v/d.railLen);selectedHole=i;
+ setHoleRow(i,next,d);drawHoleMap(d,positions);
+ if(mode!=='rail')viewMode('rail',.10,.08);
+ schedule(25);
+}
+function segmentUI(d){
+ const sel=$('segmentSelect');
+ if(sel.options.length!==d.segCount){sel.replaceChildren();for(let i=0;i<d.segCount;i++){let o=document.createElement('option');o.value=i;sel.appendChild(o)}}
+ for(let i=0;i<d.segCount;i++){const p=bedPlans[i];sel.options[i].textContent='Segment '+(i+1)+' / '+d.segCount+(p?' · '+fmt(p.width,1)+' × '+fmt(p.height,1)+' mm':'');}
+ selectedSegment=clamp(selectedSegment,0,d.segCount-1);sel.value=selectedSegment;
+ $('segmentActions').hidden=d.segCount===1;$('segmentOption').disabled=d.segCount===1;
+ $('exportRail').textContent=d.segCount>1?'Gewähltes Segment STL':'Trägerschiene STL';
+ if(mode==='segment'&&d.segCount===1)viewMode('rail');
+}
+function bedMeasureText(p){return fmt(Math.ceil(p.width*10)/10,1)+' × '+fmt(Math.ceil(p.height*10)/10,1)+' mm'}
+function updateBedSelection(){
+ if(!parts)return;
+ const d=parts.d,p=bedPlans[selectedSegment]||bedPlans[0];
+ $('selectedFootprint').textContent=p?'Segment '+(selectedSegment+1)+': '+bedMeasureText(p)+(p.fits?' · passt':' · zu groß'):'';
+ // Round rail exports are protected against oversized pieces. Straight rail keeps
+ // the old single-piece export (warning only); the user can split in their slicer.
+ $('exportRail').disabled=d.curved&&!p?.fits;
+ $('exportSegments').disabled=d.curved&&bedPlans.some(p=>!p.fits);
+}
+function updateBed(d,s){
+ const spec=bedSpec(d);bedPlans=parts.rails.map((m,i)=>railBedPlan(d,i,m));
+ bedRecommendation=d.curved?recommendedSegments(s):null;
+ $('bedArea').textContent='Druckbett '+fmt(spec.x)+' × '+fmt(spec.y)+' mm · nutzbar '+fmt(spec.w)+' × '+fmt(spec.h)+' mm';
+ const worst=bedPlans.reduce((a,b)=>a.score>b.score?a:b),pass=bedPlans.every(p=>p.fits);
+ $('bedFit').textContent=(pass?'PASST':'ZU GROSS')+' · '+d.segCount+' '+(d.segCount===1?'Segment':'Segmente');
+ $('bedFit').className='fitStatus '+(pass?'fitOK':'fitBad');
+ $('bedLargest').textContent='Größtes Segment (Druckausrichtung): '+bedMeasureText(worst);
+ $('bedRecommend').textContent=d.curved?(bedRecommendation?'Empfohlen: mindestens '+bedRecommendation.n+' '+(bedRecommendation.n===1?'Segment':'Segmente')+' für diese Einstellungen.':'Keine passende Aufteilung bis 64 Segmente gefunden. Maße oder Druckbett prüfen.'):'Gerade Schiene: ein Teil; bei Übergröße im Slicer aufteilen oder Maße reduzieren.';
+ $('useRecommended').hidden=!d.curved;$('useRecommended').disabled=!bedRecommendation;
+ $('bedGuard').textContent=!pass&&d.curved?'Zu große Ringsegmente können erst nach passender Aufteilung exportiert werden.':'Exporte werden passend zur berechneten XY-Ausrichtung gedreht. Z bleibt unverändert.';
+ const lo=d.closed?2:1;$('segments').min=lo;$('segmentsN').min=lo;
+ if(d.curved){$('segments').value=d.segCount;$('segmentsN').value=d.segCount;$('segmentsV').textContent=d.segCount;}
+ return pass;
+}
+function build(){
+ dirty=false;clearTimeout(timer);
+ try{const s=inputState();parts=makeParts(s,parts);const d=parts.d;
+ $('screwSettings').hidden=d.holderType!=='screw';$('exportRing').hidden=!parts.cap;$('capOption').disabled=!parts.cap;
+ $('roundSettings').hidden=!d.curved;$('spacingControl').hidden=d.curved;$('jointSettings').hidden=!d.joint;
+ $('pivotOption').disabled=!parts.pivot;$('exportPivot').hidden=!parts.pivot;$('exportPIP').hidden=!parts.pivot;$('jointNote').hidden=!parts.pivot;
+ if((mode==='cap'&&!parts.cap)||(mode==='pivot'&&!parts.pivot))viewMode('body');
+ $('exportBody').textContent=d.holderType==='screw'?'Grundplatte STL':'Halbkreishalter STL';
+ if(d.joint)$('exportBody').textContent='Halterplatte STL (einzeln)';
+ setRead('seatRead',mm(2*d.seat));setRead('bodyRead',mm(2*(d.holderType==='screw'?d.major:d.bodyR)));setRead('ringRead',parts.cap?mm(2*d.ringR):'–');setRead('threadRead',parts.cap?mm(d.threadEnd-.7):'–');setRead('lengthRead',mm(d.railLen));setRead('clearRead',parts.cap?mm(d.threadClear):'–');setRead('recessRead',parts.cap?mm(.5):mm(.35));setRead('floorRead',mm(d.floor));
+ setRead('actualRail',mm(d.railH)+' × '+mm(d.railD));setRead('actualTongue',mm(d.tongueLen));setRead('actualHoles',d.mountCount>1?mm(Math.min(...d.holes.slice().sort((a,b)=>a-b).slice(1).map((x,i)=>x-d.holes.slice().sort((a,b)=>a-b)[i])))+' min.':'–');setRead('actualRing',d.curved?mm(2*d.radius):'–');setRead('actualJoint',d.joint?mm(d.jointOffset):'–');
+ const messages=[];if(!d.curved&&d.spacing>+ $('spacing').value+.01)messages.push('Coin-Abstand auf '+mm(d.spacing)+' erweitert');if(d.neck>+ $('dovetailBase').value+.01)messages.push('Nutöffnung für Schraubkopf auf '+mm(d.grooveMouth)+' erweitert');if(d.headDia>+ $('headDia').value+.01)messages.push('Schraubkopf-Ø auf '+mm(d.headDia)+' erweitert');if(d.tongueLen<+ $('sliderLen').value-.01)messages.push('Zungenlänge an Coin angepasst');if(d.curved&&2*d.radius>+ $('ringDiameter').value+.01)messages.push('Ring-Ø auf '+mm(2*d.radius)+' erweitert');if(d.curved&&d.closed&&d.segCount>+ $('segments').value)messages.push('Geschlossener Ring: mindestens 2 Segmente');if(d.bounds.some(([a,b])=>!d.holes.some(x=>x>a&&x<b))&&d.segCount>1)messages.push('Mindestens ein Segment ohne Bohrung: Befestigung ergänzen');if(d.curved&&d.holderType==='open'&&!d.joint)messages.push('Starre offene Halter können seitlich oder unten kippen: Drehgelenk verwenden');if(d.holeMode==='spacing'&&d.holes.length>1){let h=d.holes.slice().sort((a,b)=>a-b);if(h.slice(1).some((x,i)=>Math.abs(x-h[i]-d.holeSpacing)>.2))messages.push('Bohrabstand wegen Segmentfugen oder Mindestabständen angepasst')}if(d.railD>+ $('railD').value+.01||d.railH>+ $('railH').value+.01)messages.push('Schienenquerschnitt für Mindestwand angepasst');
+ const fitsBed=updateBed(d,s);if(!fitsBed)messages.push('Druckbett überschritten: '+(d.curved?'mehr Kreissegmente wählen':'gerade Schiene kürzen oder im Slicer aufteilen'));
+ $('adjustments').textContent=messages.length?messages.join(' · '):'Alle Maße innerhalb der vorgesehenen Mindestabstände.';
+ if(d.holeMode==='manual')manualPositions=d.holes.map(x=>x/d.railLen);
+ $('mountSpacingControl').hidden=d.holeMode!=='spacing'&&!(d.holeMode==='auto'&&!d.curved);
+ segmentUI(d);syncHoleRows(d);
+ status(d.segCount+' Schienenteil(e) · '+d.mountCount+' Bohrung(en) · '+(d.joint?'Drehgelenk: 2 getrennte Körper':'Halter: ein geschlossener Körper'));
+ ['exportBody','exportRail','exportRing','exportPivot','exportPIP','exportSegments','exportAlign'].forEach(id=>$(id).disabled=false);updateBedSelection();refreshGPU();
+ }catch(e){parts=null;bedPlans=[];const s=inputState();bedRecommendation=recommendedSegments(s);$('bedFit').textContent='Modell nicht berechenbar';$('bedFit').className='fitStatus fitBad';$('bedLargest').textContent='';$('selectedFootprint').textContent='';$('bedRecommend').textContent=bedRecommendation?'Passende Aufteilung: '+bedRecommendation.n+' Segmente.':'Maße und Bohrungsanzahl prüfen.';$('useRecommended').hidden=s.railShape!=='round';$('useRecommended').disabled=!bedRecommendation;status('Modell konnte nicht erstellt werden: '+e.message,true);['exportBody','exportRail','exportRing','exportPivot','exportPIP','exportSegments','exportAlign'].forEach(id=>$(id).disabled=true);console.error(e)}
+}
+function schedule(wait=120){dirty=true;status('Modell wird aktualisiert …');clearTimeout(timer);timer=setTimeout(build,wait)}
+function labels(){for(let id of ids){const out=$(id+'V');if(out)out.textContent=fmt(+$(id).value)+(['count','threadTurns','mountCount','segments'].includes(id)?'':['arcDegrees','plateAngle'].includes(id)?'°':' mm')}}
+function download(buffer,name,type='application/sla'){
+ const blob=new Blob([buffer],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function savePart(k,name){
+ if(dirty)build();if(!parts)return;
+ if(k==='rail'&&parts.d.curved&&!bedPlans[selectedSegment]?.fits){status('Segment zu groß für das Druckbett. Segmentanzahl erhöhen.',true);return;}
+ const m=k==='align'?alignmentKey(parts.d):k==='rail'?rotateForBed(parts.rails[selectedSegment],bedPlans[selectedSegment].turn):k==='pip'?combined([parts.pivot,shifted(parts.body,parts.d.jointOffset)]):parts[k];
+ if(!m)return;
+ download(stlBuffer(m,k==='cap'),name+'.stl');status(name+'.stl · '+(k==='pip'?'2 bewegliche Körper in einer Datei – nicht vereinigen':'ein geschlossenes Druckteil'));
+}
+// Uncompressed ZIP, valid CRC32, one independent STL per ring segment.
+function zipFiles(files){
+ const enc=new TextEncoder(),locals=[],centrals=[];let offset=0,csize=0;
+ const crc32=bytes=>{let c=0xffffffff;for(let b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0};
+ for(const [name,buffer] of files){const n=enc.encode(name),data=new Uint8Array(buffer),crc=crc32(data),l=new Uint8Array(30+n.length),v=new DataView(l.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);l.set(n,30);locals.push(l,data);
+  const c=new Uint8Array(46+n.length),cv=new DataView(c.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,n.length,true);cv.setUint32(42,offset,true);c.set(n,46);centrals.push(c);csize+=c.length;offset+=l.length+data.length;
+ }
+ const e=new Uint8Array(22),ev=new DataView(e.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,csize,true);ev.setUint32(16,offset,true);
+ const out=new Uint8Array(offset+csize+22);let p=0;for(let a of [...locals,...centrals,e]){out.set(a,p);p+=a.length}return out.buffer;
+}
+const segmentName=i=>'01-schiene-segment-'+String(i+1).padStart(2,'0');
+for(let id of ids)$(id).addEventListener('input',()=>{if(id==='diam')$('diamN').value=$(id).value;if(id==='segments')$('segmentsN').value=$(id).value;labels();if(id==='plateAngle'){if(mode!=='assembly'&&mode!=='exploded')viewMode('assembly');else draw();return}schedule()});
+$('diamN').addEventListener('change',()=>{$('diam').value=clamp(+$('diamN').value||45,20,100);$('diamN').value=$('diam').value;labels();schedule()});
+function setSegmentCount(n){
+ const min=+$('arcDegrees').value>=360?2:1;
+ n=clamp(Math.round(Number(n)||min),min,64);$('segments').min=min;$('segments').value=n;$('segmentsN').min=min;$('segmentsN').value=n;labels();build();
+}
+$('segmentsN').addEventListener('change',()=>setSegmentCount($('segmentsN').value));
+$('useRecommended').onclick=()=>{if(dirty)build();if(bedRecommendation)setSegmentCount(bedRecommendation.n)};
+for(const id of ['bedX','bedY'])$(id).addEventListener('change',()=>{$(id).value=clamp(Number($(id).value)||200,50,1000);build()});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('diam').value=b.dataset.d;$('diamN').value=b.dataset.d;labels();schedule()});
+$('holderType').onchange=()=>{if($('railShape').value==='round'&&$('holderType').value==='open'&&$('jointType').value==='fixed')$('jointType').value='detent';viewMode($('railShape').value==='round'?'assembly':'body',.20,.23);build()};
+$('railShape').onchange=()=>{manualPositions=[];if($('railShape').value==='round'){if($('holderType').value==='open'&&$('jointType').value==='fixed')$('jointType').value='detent';if(+$('mountCount').value>0&&+$('mountCount').value<+$('segments').value){$('mountCount').value=Math.min(64,+$('segments').value);labels()}}viewMode('assembly');build()};
+$('jointType').onchange=()=>{viewMode('exploded');build()};
+$('holeMode').onchange=()=>{manualPositions=parts?.d.holes.map(x=>x/parts.d.railLen)||[];viewMode('rail',.10,.08);build()};
+$('segmentSelect').onchange=()=>{selectedSegment=+$('segmentSelect').value;updateBedSelection();viewMode('segment')};
+$('reset').onclick=()=>viewMode(mode,.20,.23);
+$('rearView').onclick=()=>viewMode('rail',.10,.12);
+$('frontView').onclick=()=>viewMode('assembly',.03,.04);
+$('viewMode').onchange=()=>viewMode($('viewMode').value);
+$('showCoin').onchange=()=>{showCoin=$('showCoin').checked;draw()};
+$('exportBody').onclick=()=>savePart('body',parts?.d.holderType==='open'?'02-halbkreishalter':'02-grundplatte');
+$('exportRing').onclick=()=>savePart('cap','03-schraubdeckel');
+$('exportRail').onclick=()=>savePart('rail',parts?.d.segCount>1?segmentName(selectedSegment):'01-traegerschiene');
+$('exportPivot').onclick=()=>savePart('pivot','04-drehschlitten');
+$('exportPIP').onclick=()=>savePart('pip','05-drehhalter-print-in-place-prototyp');
+$('exportAlign').onclick=()=>savePart('align','06-ausrichtschieber-segmentfuge');
+$('exportSegments').onclick=()=>{if(dirty)build();if(!parts)return;if(parts.d.curved&&bedPlans.some(p=>!p.fits)){status('Mindestens ein Segment ist zu groß. Segmentanzahl erhöhen.',true);return;}download(zipFiles(parts.rails.map((m,i)=>[segmentName(i)+'.stl',stlBuffer(rotateForBed(m,bedPlans[i].turn))])),'rundschiene-segmente.zip','application/zip');status(parts.rails.length+' Segmente als einzelne STL in ZIP exportiert')};
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY]);lastDist=0});
+canvas.addEventListener('pointermove',e=>{if(!drag.has(e.pointerId))return;let p=drag.get(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY]);if(drag.size>1){let [a,b]=[...drag.values()],dist=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastDist>0)zoom=clamp(zoom*dist/lastDist,.4,5);lastDist=dist}else{az-=(e.clientX-p[0])*.009;el=clamp(el+(e.clientY-p[1])*.009,-1.48,1.48)}draw()});
+function removePointer(e){drag.delete(e.pointerId);lastDist=0}
+canvas.addEventListener('pointerup',removePointer);canvas.addEventListener('pointercancel',removePointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.4,5);draw()},{passive:false});
+$('zoomIn').onclick=()=>{zoom=clamp(zoom*1.25,.4,5);draw()};$('zoomOut').onclick=()=>{zoom=clamp(zoom/1.25,.4,5);draw()};
+try{initGL()}catch(e){$('previewError').hidden=false;gl=null;console.error(e)}
+new ResizeObserver(draw).observe(canvas);labels();build();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>location.href.startsWith(r.scope)).map(r=>r.unregister()))).catch(()=>{});
+
+</script>
+</body></html>
